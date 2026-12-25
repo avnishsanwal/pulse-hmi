@@ -53,7 +53,7 @@
   .pill-btn .dot{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
   .pill-btn[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
   .dot-obsidian{background:#22e0d6}.dot-ember{background:#ff6a2b}.dot-solar{background:#0a84ff}
-  .dot-nebula{background:#b07cff}.dot-jade{background:#2fe0a0}
+  .dot-nebula{background:#b07cff}.dot-jade{background:#2fe0a0}.dot-doomsday{background:#20d660}
   .dot-eco{background:#2fd98a}.dot-normal{background:#3b82f6}.dot-sport{background:#ff4d4d}.dot-hyper{background:#a855f7}
 
   .device-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:clamp(14px,2.4vw,24px);box-shadow:var(--shadow)}
@@ -89,6 +89,25 @@
     --d-surf:rgba(255,255,255,.05);--d-surf-2:rgba(60,255,180,.12);--d-empty:rgba(170,255,220,.16);--d-line:rgba(120,230,190,.16);
     --d-ink:#e9fff6;--d-ink-2:#a2cdbd;--d-ink-3:#5f8578;--d-acc:#2fe0a0;--d-glow:rgba(47,224,160,.5);
     --d-good:#44e8a6;--d-warn:#ffd24a;--d-crit:#ff5368}
+  /* ===== DOOMSDAY — armored overlord: gunmetal plate, emerald menace, brass rivets ===== */
+  .cluster[data-skin="doomsday"]{
+    --d-bg:radial-gradient(125% 100% at 50% -12%,#20302a 0%,#111b17 48%,#070d0b 100%);--d-solid:#0e1613;
+    --d-surf:rgba(150,170,160,.07);--d-surf-2:rgba(32,214,96,.13);--d-empty:rgba(190,215,205,.15);--d-line:rgba(70,140,105,.30);
+    --d-ink:#eaf3ee;--d-ink-2:#9fb8ac;--d-ink-3:#5e776b;--d-acc:#20d660;--d-glow:rgba(32,214,96,.5);
+    --d-good:#39e07a;--d-warn:#d7b24a;--d-crit:#ff4d4d;--d-dis:#e0872b;--d-regen:#39e07a;--d-mode:#20d660 !important;
+    --doom-steel:linear-gradient(145deg,#2b3b34 0%,#18241f 42%,#101a16 100%);--doom-rivet:#b99538}
+  .cluster[data-skin="doomsday"]::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(130% 95% at 50% 122%,rgba(32,214,96,.16),rgba(32,214,96,0) 50%),radial-gradient(120% 92% at 50% -10%,rgba(0,0,0,.55),rgba(0,0,0,0) 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.016) 0 2px,rgba(0,0,0,.016) 2px 4px),repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 calc(13.6 * 7.68px),rgba(0,0,0,0) calc(13.6 * 7.68px) calc(13.95 * 7.68px));
+    animation:doomBreath 5.2s ease-in-out infinite}
+  @keyframes doomBreath{0%,100%{opacity:.82}50%{opacity:1}}
+  .cluster[data-skin="doomsday"] .tile,.cluster[data-skin="doomsday"] .mode,.cluster[data-skin="doomsday"] .setcard,.cluster[data-skin="doomsday"] .appcard,.cluster[data-skin="doomsday"] .cc{
+    background:radial-gradient(circle at calc(1.5 * 7.68px) calc(1.5 * 7.68px),var(--doom-rivet) 0 calc(.34 * 7.68px),transparent calc(.52 * 7.68px)),radial-gradient(circle at calc(100% - 1.5 * 7.68px) calc(1.5 * 7.68px),var(--doom-rivet) 0 calc(.34 * 7.68px),transparent calc(.52 * 7.68px)),linear-gradient(180deg,rgba(200,235,215,.06),rgba(255,255,255,0) 50%),var(--doom-steel) !important;
+    border:1px solid var(--d-line) !important;box-shadow:inset 0 1px 0 rgba(160,220,190,.10),inset 0 0 0 1px rgba(0,0,0,.35),0 3px 14px rgba(0,0,0,.42) !important}
+  .cluster[data-skin="doomsday"] #dialarc{stroke-width:8;filter:drop-shadow(0 0 calc(.9 * 7.68px) var(--d-glow))}
+  .cluster[data-skin="doomsday"] .dial svg>circle:first-of-type{stroke:rgba(120,175,148,.30);stroke-width:4}
+  .cluster[data-skin="doomsday"] .dial-core .gear{text-shadow:0 0 calc(2 * 7.68px) var(--d-glow),0 calc(.2 * 7.68px) 0 #06140d}
+  .cluster[data-skin="doomsday"] .dial-core .state{text-shadow:0 0 calc(1.2 * 7.68px) var(--d-glow)}
+  .cluster[data-skin="doomsday"] .sb-chip{text-shadow:0 0 calc(1.1 * 7.68px) var(--d-glow)}
 
   .screen{position:absolute;inset:0;padding:calc(4.2 * 12.8px) calc(4.6 * 12.8px)}
   .screen[hidden]{display:none!important}
@@ -203,6 +222,7 @@
   .sw-solar{background:radial-gradient(circle at 35% 30%,#ffffff,#d6e2f2)}
   .sw-nebula{background:radial-gradient(circle at 35% 30%,#3a1f63,#0a0518)}
   .sw-jade{background:radial-gradient(circle at 35% 30%,#0c4a36,#03120c)}
+  .sw-doomsday{background:radial-gradient(circle at 35% 30%,#1f5a3a,#0a1512)}
 
   /* ---------- RIDE MODES ---------- */
   .modes{position:absolute;inset:calc(8.4 * 7.68px) calc(4.6 * 12.8px) calc(3 * 7.68px);overflow:auto;display:flex;flex-direction:column;gap:calc(1.8 * 7.68px);scrollbar-width:thin}
@@ -458,6 +478,7 @@ body > *:not(.wrap){display:none!important;}
         <button class="pill-btn" data-skin="ember" aria-pressed="false"><span class="dot dot-ember"></span>Ember</button>
         <button class="pill-btn" data-skin="nebula" aria-pressed="false"><span class="dot dot-nebula"></span>Nebula</button>
         <button class="pill-btn" data-skin="jade" aria-pressed="false"><span class="dot dot-jade"></span>Jade</button>
+        <button class="pill-btn" data-skin="doomsday" aria-pressed="false"><span class="dot dot-doomsday"></span>Doomsday</button>
       </div>
     </div>
     <div class="cgroup"><span class="ctl-label">Mode</span>
@@ -493,6 +514,7 @@ body > *:not(.wrap){display:none!important;}
             <button class="ts-opt" data-skin="ember" aria-pressed="false"><span class="sw sw-ember"></span>Ember</button>
             <button class="ts-opt" data-skin="nebula" aria-pressed="false"><span class="sw sw-nebula"></span>Nebula</button>
             <button class="ts-opt" data-skin="jade" aria-pressed="false"><span class="sw sw-jade"></span>Jade</button>
+            <button class="ts-opt" data-skin="doomsday" aria-pressed="false"><span class="sw sw-doomsday"></span>Doomsday</button>
           </div>
         </div>
       </div>
@@ -725,6 +747,7 @@ body > *:not(.wrap){display:none!important;}
               <button class="tchip" data-skin="ember" aria-pressed="false"><span class="d sw-ember"></span>Ember</button>
               <button class="tchip" data-skin="nebula" aria-pressed="false"><span class="d sw-nebula"></span>Nebula</button>
               <button class="tchip" data-skin="jade" aria-pressed="false"><span class="d sw-jade"></span>Jade</button>
+              <button class="tchip" data-skin="doomsday" aria-pressed="false"><span class="d sw-doomsday"></span>Doomsday</button>
             </div>
             <div class="srow"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="range" min="0" max="100" value="100" aria-label="Brightness" id="set-bri"><output>100%</output></div>
             <div class="srow"><svg viewBox="0 0 24 24" fill="none"><path d="M4 9v6h4l5 4V5L8 9H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="range" min="0" max="100" value="87" aria-label="Volume" id="set-vol"><output>87%</output></div>
@@ -865,6 +888,7 @@ body > *:not(.wrap){display:none!important;}
   var modePills=[].slice.call(document.querySelectorAll('#modepills .pill-btn'));
   var modeRows=[].slice.call(document.querySelectorAll('#modelist .mode'));
   function applyMode(m){
+    m=(typeof m==='string'&&MODE_COLOR[m.toLowerCase()])?m.toLowerCase():'normal';   // never let a stray non-string reach .charAt
     mode=m;V.mode=m;cluster.style.setProperty('--d-mode',MODE_COLOR[m]);cluster.dataset.mode=m;
     modePills.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.mode===m);});
     modeRows.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.mode===m);});
@@ -921,9 +945,10 @@ body > *:not(.wrap){display:none!important;}
   }
   trunkbtn.addEventListener('click',function(){
     if(window.VehicleData&&(window.VehicleData.speed||0)>2){if(typeof toast==='function')toast('Stop the scooter to open the boot');return;}   // riding: warn only, never open the boot in motion
-    var open=!cluster.classList.contains('trunk-open');
-    if(open&&window.PulseNative&&window.PulseNative.openTrunk){try{window.PulseNative.openTrunk();}catch(e){}}
-    setTrunkUI(open,false);
+    // Open-only: the real boot sensor (INT_VEHICLE_TRUNK_STATUS) sits the icon back down when you shut the dicky — no manual close.
+    if(cluster.classList.contains('trunk-open')){if(typeof toast==='function')toast('Boot is open');return;}
+    if(window.PulseNative&&window.PulseNative.openTrunk){try{window.PulseNative.openTrunk();}catch(e){}}
+    setTrunkUI(true,false);
   });
 
   // go targets
@@ -1066,9 +1091,9 @@ body > *:not(.wrap){display:none!important;}
     }catch(e){return null;}
   }
   function renderModesLive(){var scr=$id('s-modes');if(!scr)return;
-    function modeRange(m,wh){var r=V['rng'+m.charAt(0).toUpperCase()+m.slice(1)];return (r!==undefined&&r>0)?r:rngWh(wh);}
+    function modeRange(m,wh){m=String(m||'normal');var r=V['rng'+m.charAt(0).toUpperCase()+m.slice(1)];return (r!==undefined&&r>0)?r:rngWh(wh);}
     _qa('#s-modes .mode').forEach(function(b){var k=b.querySelector('[data-km]');if(k)k.textContent=modeRange(b.dataset.mode,+b.dataset.wh);b.setAttribute('aria-pressed',b.dataset.mode===V.mode?'true':'false');});
-    var cur=V.mode||'normal';setT('exp-mode',MODE_LABEL[cur]);setT('exp-km',modeRange(cur,MODE_WH[cur]));
+    var cur=(V.mode&&MODE_LABEL[V.mode])?V.mode:'normal';setT('exp-mode',MODE_LABEL[cur]);setT('exp-km',modeRange(cur,MODE_WH[cur]));
     var sub=_q('#s-modes .exp .sub');if(sub)sub.textContent='at '+V.soc+'% \u00b7 from your real riding';
     var _bu=battUsedToday(V.soc);setT('md-batt-sub',(_bu!=null)?(_bu+'% used today'):'\u2014');
     setT('md-motor',V.gearState==='PARK'?'Ready':'Running');

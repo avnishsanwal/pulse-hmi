@@ -3,6 +3,21 @@
 A custom instrument cluster for the Ola S1 Pro (Gen 3, MoveOS 5.x), built as a
 local Android WebView app. Each entry is one build; the newest is on top.
 
+## v0.23 — 2026-12-26
+- **Doomsday theme, rebuilt for real** — an armored "overlord" look, not a recolor: gunmetal steel
+  plating with brushed texture, brass corner rivets on every panel, an emerald-green signature with
+  a heavier glowing speed dial, and a dark vignette with a slow menacing pulse.
+- **Boot/trunk button is now open-only** — the real boot sensor (not a tap) sits the icon back down
+  when you shut the dicky; tapping again while it's open just says "Boot is open".
+- **Rock-solid ride-mode handling** — a stray/non-string mode value can no longer break the live Ride
+  Modes render (guards in applyMode and modeRange).
+- **Crisper panel** — the WebView now honors the device viewport (width=device-width) for 1:1 rendering
+  on the 1280×768 Gen-3 cluster; final sharpness is set by panel density at install (as OpenDash does).
+- **Deferred on purpose (safety):** on-screen passcode unlock and the Hazard / Smart-DRL toggles send
+  commands TO the scooter — they will be wired only after the exact codes are confirmed against your
+  firmware, never guessed. The lock screen already reflects the real locked state and returns home the
+  moment the scooter is unlocked by key/app.
+
 ## v0.22 — 2026-12-26
 - OTA self-test build (version bump only) to verify the over-the-air update flow end to end on the
   scooter: check → download → install. No feature changes.

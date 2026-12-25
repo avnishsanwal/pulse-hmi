@@ -12,8 +12,8 @@ android {
         applicationId = "com.pulsehmi.app"
         minSdk = 29          // Ola head units run Android 10–13
         targetSdk = 34
-        versionCode = 22
-        versionName = "0.22"
+        versionCode = 23
+        versionName = "0.23"
     }
 
     buildTypes {

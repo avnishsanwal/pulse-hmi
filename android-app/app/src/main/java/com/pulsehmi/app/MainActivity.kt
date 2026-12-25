@@ -68,6 +68,8 @@ class MainActivity : Activity() {
             domStorageEnabled = true
             cacheMode = WebSettings.LOAD_DEFAULT
             mediaPlaybackRequiresUserGesture = false
+            useWideViewPort = true          // honor the page viewport (width=device-width) so the 1280x768 panel renders 1:1
+            loadWithOverviewMode = true
         }
 
         catalog = AppCatalog(applicationContext)
