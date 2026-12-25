@@ -3,6 +3,17 @@
 A custom instrument cluster for the Ola S1 Pro (Gen 3, MoveOS 5.x), built as a
 local Android WebView app. Each entry is one build; the newest is on top.
 
+## v0.22 — 2026-12-26
+- OTA self-test build (version bump only) to verify the over-the-air update flow end to end on the
+  scooter: check → download → install. No feature changes.
+
+## v0.21 — 2026-12-26
+- **Over-the-air updates.** The app now checks this repo's public Releases on launch (and from
+  Settings → About → "Check now") and can download and install a newer build itself — you still
+  confirm in the system installer. No account or token needed.
+- **Settings → About** shows the real Pulse version and a working update check, with an on-screen
+  update card when a newer build is available.
+
 ## v0.20 — 2026-12-25
 - **Speed-gauge ring.** The dial ring now starts near 1% at rest and fills
   smoothly with speed, reaching 100% at the scooter's top speed (default

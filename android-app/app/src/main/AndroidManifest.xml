@@ -10,6 +10,10 @@
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
+    <!-- OTA: lets the app hand a downloaded update APK to Android's package installer.
+         The user still confirms in the system install dialog. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Android 11+ package visibility: without this our app cannot see or bind the
          stock HMI service that lives in another package. Read-only telemetry only. -->
     <queries>
@@ -42,5 +46,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- Serves the downloaded update APK to the system installer (OTA). -->
+        <provider
+            android:name=".ApkFileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

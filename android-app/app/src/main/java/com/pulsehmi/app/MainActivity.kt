@@ -27,6 +27,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
+import org.json.JSONObject
 
 /**
  * Pulse HMI — Milestone B (live data).
@@ -173,6 +174,37 @@ class MainActivity : Activity() {
             @JavascriptInterface
             fun deviceInfo(): String =
                 "{\"model\":\"${Build.MODEL}\",\"android\":\"${Build.VERSION.RELEASE}\",\"sdk\":${Build.VERSION.SDK_INT},\"build\":\"${Build.DISPLAY}\",\"maker\":\"${Build.MANUFACTURER}\"}"
+
+            /** Installed version name, for the Settings → Updates row. */
+            @JavascriptInterface
+            fun appVersion(): String = OtaUpdater.currentVersion(applicationContext)
+
+            /** Whether this app may install packages (the user granted "Allow from this source"). */
+            @JavascriptInterface
+            fun canInstall(): Boolean = canInstallPkgs()
+
+            /** Send the user to the one-time "Allow from this source" install-permission screen. */
+            @JavascriptInterface
+            fun allowInstall() { runOnUiThread { openInstallPerm() } }
+
+            /** Check GitHub Releases for a newer build; the result arrives via window.__ota(info|null). */
+            @JavascriptInterface
+            fun checkUpdate() { Thread { val r = OtaUpdater.check(applicationContext); runOnUiThread { notifyOta(r, true) } }.start() }
+
+            /** Download the pending update and hand it to the system installer (asks for the grant first if needed). */
+            @JavascriptInterface
+            fun installUpdate() {
+                if (!canInstallPkgs()) { runOnUiThread { openInstallPerm(); otaProgress("need-permission") }; return }
+                val r = OtaUpdater.pending ?: return
+                runOnUiThread { otaProgress("downloading") }
+                Thread {
+                    val f = OtaUpdater.download(applicationContext, r.url)
+                    runOnUiThread {
+                        if (f != null) { otaProgress("installing"); OtaUpdater.install(applicationContext, f) }
+                        else otaProgress("failed")
+                    }
+                }.start()
+            }
         }, "PulseNative")
 
         statusLine = TextView(this).apply {
@@ -187,7 +219,10 @@ class MainActivity : Activity() {
 
         bridge = PulseBridge(web, statusLine)
         web.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView, url: String) { bridge.pageReady() }
+            override fun onPageFinished(view: WebView, url: String) {
+                bridge.pageReady()
+                view.postDelayed({ autoCheckOta() }, 3500)   // silent OTA check once the dash is up
+            }
         }
 
         val root = FrameLayout(this)
@@ -289,6 +324,33 @@ class MainActivity : Activity() {
             val vol = Math.round(pct.coerceIn(0, 100) / 100f * max)
             am.setStreamVolume(AudioManager.STREAM_MUSIC, vol, 0)
         } catch (_: Exception) {}
+    }
+
+    // ---- OTA (over-the-air updates from the public GitHub Releases) ----
+    private fun canInstallPkgs(): Boolean =
+        try { packageManager.canRequestPackageInstalls() } catch (_: Exception) { false }
+
+    private fun openInstallPerm() {
+        try {
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {}
+    }
+
+    /** Tell the page about a check result: window.__ota(info), or {none:true} on a manual "up to date". */
+    private fun notifyOta(r: OtaUpdater.Release?, manual: Boolean) {
+        val arg = if (r == null) (if (manual) "{\"none\":true}" else "null")
+            else "{\"version\":${JSONObject.quote(r.version)},\"notes\":${JSONObject.quote(r.notes)},\"size\":${r.size}}"
+        try { web.evaluateJavascript("window.__ota&&window.__ota($arg)", null) } catch (_: Exception) {}
+    }
+
+    private fun otaProgress(state: String) {
+        try { web.evaluateJavascript("window.__otaProgress&&window.__otaProgress(${JSONObject.quote(state)})", null) } catch (_: Exception) {}
+    }
+
+    /** Silent check a few seconds after the page loads; the page shows a card only if a newer build exists. */
+    private fun autoCheckOta() {
+        Thread { val r = OtaUpdater.check(applicationContext); runOnUiThread { notifyOta(r, false) } }.start()
     }
 
     override fun onBackPressed() {

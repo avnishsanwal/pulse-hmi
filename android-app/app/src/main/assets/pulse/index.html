@@ -754,9 +754,10 @@ body > *:not(.wrap){display:none!important;}
           </div>
           <div class="setpane" data-pane="about" hidden>
             <h4>About</h4><div class="psub">S1Mods v1.6 · by Anand (@asjohn720)</div>
-            <div class="setrow"><span class="k">App version</span><span class="v">1.6</span></div>
+            <div class="setrow"><span class="k">App version</span><span class="v" id="set-appver">Pulse v0.21</span></div>
             <div class="setrow"><span class="k">License</span><span class="v">GPLv3 · unofficial</span></div>
-            <div class="setrow"><span class="k">Check for updates</span><span class="chipbtn">Check</span></div>
+            <div class="setrow"><span class="k">Software update</span><span class="chipbtn" id="set-checkupd">Check now</span></div>
+            <div class="setrow" id="row-updstatus" hidden><span class="k">Status</span><span class="v" id="set-updstatus">&mdash;</span></div>
             <div class="socials"><a>GitHub</a><a>X</a><a>Instagram</a></div>
             <div class="psub" style="margin-top:calc(1.2 * 7.68px)">Not affiliated with Ola Electric. "Ola" &amp; "MoveOS" are trademarks of their owner; used descriptively.</div>
           </div>
@@ -1242,6 +1243,67 @@ body > *:not(.wrap){display:none!important;}
   setInterval(autoTick,20000);
   window.__pulseAutoDim=function(on){autoDim=!!on;if(on)autoTick();};
   var _b=document.querySelector('input[aria-label="Brightness"]');setDim(_b?(+_b.value||100):100);
+})();
+</script>
+<script id="pulse-ota">
+(function(){
+  var PN=window.PulseNative, cl=document.querySelector('.cluster')||document.body;
+  var css='#ota-card{position:absolute;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}'
+    +'#ota-card[hidden]{display:none}'
+    +'#ota-card .ota-box{width:calc(46 * 7.68px);max-width:82%;background:var(--d-surf,#15171c);border:1px solid var(--d-line,#2a2e37);border-radius:calc(2.4 * 7.68px);padding:calc(2.6 * 7.68px);text-align:center;box-shadow:0 calc(2 * 7.68px) calc(5 * 7.68px) rgba(0,0,0,.55)}'
+    +'#ota-card .ota-ic{color:var(--d-acc,#4b8bff);width:calc(6 * 7.68px);height:calc(6 * 7.68px);margin:0 auto calc(.8 * 7.68px)}'
+    +'#ota-card .ota-ic svg{width:100%;height:100%}'
+    +'#ota-card .ota-h{font-family:var(--mono,monospace);font-size:calc(2.8 * 7.68px);font-weight:700;color:var(--d-ink,#fff)}'
+    +'#ota-card .ota-v{font-size:calc(2.2 * 7.68px);color:var(--d-acc,#4b8bff);margin-top:calc(.3 * 7.68px);font-weight:600}'
+    +'#ota-card .ota-note{font-size:calc(1.85 * 7.68px);color:var(--d-ink-3,#aab);margin:calc(1 * 7.68px) 0 calc(1.6 * 7.68px);line-height:1.45}'
+    +'#ota-card .ota-prog{font-size:calc(1.85 * 7.68px);color:var(--d-ink-2,#ccd);margin-bottom:calc(1.4 * 7.68px)}'
+    +'#ota-card .ota-prog[hidden]{display:none}'
+    +'#ota-card .ota-row{display:flex;gap:calc(1.2 * 7.68px);justify-content:center}'
+    +'#ota-card .ota-btn{font-family:var(--mono,monospace);font-size:calc(2 * 7.68px);font-weight:600;padding:calc(1 * 7.68px) calc(2.6 * 7.68px);border-radius:calc(1.4 * 7.68px);border:0;background:var(--d-acc,#4b8bff);color:#fff;cursor:pointer}'
+    +'#ota-card .ota-btn.ghost{background:transparent;border:1px solid var(--d-line,#2a2e37);color:var(--d-ink-2,#ccd)}'
+    +'#ota-card .ota-btn:disabled{opacity:.5}';
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+  var card=document.createElement('div');card.id='ota-card';card.setAttribute('hidden','');
+  card.innerHTML='<div class="ota-box">'
+    +'<div class="ota-ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v10m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>'
+    +'<div class="ota-h">Software update</div>'
+    +'<div class="ota-v" id="ota-v">v\u2014</div>'
+    +'<div class="ota-note" id="ota-note"></div>'
+    +'<div class="ota-prog" id="ota-prog" hidden></div>'
+    +'<div class="ota-row"><button class="ota-btn ghost" id="ota-later">Later</button><button class="ota-btn" id="ota-go">Update now</button></div>'
+    +'</div>';
+  cl.appendChild(card);
+  var ver=card.querySelector('#ota-v'),note=card.querySelector('#ota-note'),prog=card.querySelector('#ota-prog'),go=card.querySelector('#ota-go');
+  function showCard(){card.removeAttribute('hidden');}
+  function hideCard(){card.setAttribute('hidden','');}
+  card.querySelector('#ota-later').addEventListener('click',hideCard);
+  go.addEventListener('click',function(){ if(PN&&PN.installUpdate){ prog.removeAttribute('hidden');prog.textContent='Starting\u2026';go.disabled=true; try{PN.installUpdate();}catch(e){} } });
+  function fmtSize(b){ b=+b||0; return b>0?(Math.round(b/1048576*10)/10+' MB'):''; }
+  function setStatus(t){ var r=document.getElementById('row-updstatus'),s=document.getElementById('set-updstatus'); if(s)s.textContent=t; if(r)r.removeAttribute('hidden'); }
+
+  window.__ota=function(info){
+    if(!info)return;                                   // silent auto-check, already on the latest
+    if(info.none){ setStatus('You\u2019re on the latest version'); return; }
+    ver.textContent='v'+info.version;
+    var n=String(info.notes||'').split('\n').map(function(l){return l.replace(/^[-*\s]+/,'').trim();}).filter(Boolean).slice(0,2).join(' \u00b7 ');
+    note.textContent=(n||'A new version of Pulse is ready.')+(info.size?('  \u00b7  '+fmtSize(info.size)):'');
+    prog.setAttribute('hidden','');go.disabled=false;
+    setStatus('Update v'+info.version+' available');
+    showCard();
+  };
+  window.__otaProgress=function(s){
+    prog.removeAttribute('hidden');
+    if(s==='downloading')prog.textContent='Downloading\u2026';
+    else if(s==='installing')prog.textContent='Opening installer\u2026';
+    else if(s==='need-permission'){prog.textContent='Allow installs for Pulse, then tap Update now again.';go.disabled=false;}
+    else if(s==='failed'){prog.textContent='Update failed \u2014 check the connection and try again.';go.disabled=false;}
+  };
+
+  function fillVer(){ var e=document.getElementById('set-appver'); if(e&&PN&&PN.appVersion){ try{e.textContent='Pulse v'+PN.appVersion();}catch(x){} } }
+  var chk=document.getElementById('set-checkupd');
+  if(chk)chk.addEventListener('click',function(){ setStatus('Checking\u2026'); if(PN&&PN.checkUpdate){ try{PN.checkUpdate();}catch(e){} } else setStatus('Updates run on the scooter build'); });
+  fillVer();
 })();
 </script>
 <script id="pulse-sim-bridge">
