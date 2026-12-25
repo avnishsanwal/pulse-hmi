@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Only needed so the bundled page can load web fonts if the scooter has internet.
+         The dashboard itself works fully offline from assets. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Lets the Control-Center brightness bar drive the real panel backlight (system brightness).
+         Opt-in: the app only writes brightness after the user grants "Modify system settings". -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
+    <!-- Android 11+ package visibility: without this our app cannot see or bind the
+         stock HMI service that lives in another package. Read-only telemetry only. -->
+    <queries>
+        <package android:name="com.android.hmiserverapp" />
+        <!-- See and launch the scooter's own apps (launcher-visible) for the Apps page
+             and the Android Auto / CarPlay buttons. No QUERY_ALL_PACKAGES needed. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="Pulse HMI"
+        android:hardwareAccelerated="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- HOME + DEFAULT make Pulse selectable as the scooter's launcher
+                     under Settings → Apps → Default home app. Switch back any time. -->
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

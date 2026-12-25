@@ -1,0 +1,42 @@
+# Pulse HMI — Changelog
+
+A custom instrument cluster for the Ola S1 Pro (Gen 3, MoveOS 5.x), built as a
+local Android WebView app. Each entry is one build; the newest is on top.
+
+## v0.20 — 2026-12-25
+- **Speed-gauge ring.** The dial ring now starts near 1% at rest and fills
+  smoothly with speed, reaching 100% at the scooter's top speed (default
+  127 km/h for the S1 Pro Gen 3; it auto-extends if a higher speed is ever seen,
+  so it never overflows on faster models).
+- **Headlight telltale follows the real light.** No more random icon. While
+  riding it shows only two states — Low beam (green) and High beam (blue). While
+  parked it shows three — off (grey), Low (green), High (blue) — all driven by
+  the scooter's actual beam channel. The old manual tap-cycle is gone.
+- **Power gauge scales to the model's peak.** Full-scale is now the model's peak
+  motor power (default 11 kW; Pro+ ~13 kW) instead of a fixed number, so the bar
+  reads correctly per model.
+- **Current Trip uses the scooter's own distance.** It now reads the vehicle's
+  real trip value (matches the stock dash) instead of an estimate, so the decimal
+  is accurate.
+- **DRL + Hazard wired to real channels.** The position lamp (DRL) and hazard
+  state are now read from the vehicle and shown correctly in the control center.
+- **Hill Hold → Open Boot.** The Hill Hold button is replaced with Open Boot,
+  which opens the seat/boot (blocked while the scooter is moving).
+- **Stand icon re-centered** in the dial.
+
+## v0.19 — 2026-12-25
+- Removed the "+" from the power/regen readout (kept the colour).
+- Current Trip shows a decimal instead of whole kilometres.
+- Swipe down from the top of the dial opens the control center.
+- Brightness slider and auto-brightness now actually dim the screen.
+- Lock button opens the lock screen.
+- Apps screen made denser (6 columns); smoother transitions and scrolling.
+- Added the Android HOME category so Pulse can be set as the home app.
+
+## v0.18
+- Bundled the fonts into the app (no network needed).
+- Stand-icon adjustments.
+
+## v0.17
+- Ride Modes and Home screen polish.
+- Trunk icon closes automatically when the boot is closed.

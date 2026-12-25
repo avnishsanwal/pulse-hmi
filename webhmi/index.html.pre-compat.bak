@@ -1,0 +1,923 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pulse HMI</title>
+<meta name="claude:search" content="Pulse HMI is a dark, animated electric-scooter instrument-cluster dashboard shown on a simulated 7-inch landscape screen. Switch themes (Obsidian, Ember, Solar) and ride modes, tap the dial to simulate riding, pull down a Control Center, and browse Home, Ride Modes, Apps, Maps, Charging, Settings and Lock. Looks like a premium automotive digital gauge cluster; a custom scooter HMI theme.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A 2027-level theme for the Ola S1 / S1Mods — mode-aware colour, smooth power meter, pull-down control center, and a settings panel mirroring S1Mods v1.6.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  /* Layout concept: a dark studio stage presenting one landscape 7" cluster as hero,
+     with screen tabs, a 3-theme skin switcher, mode-aware accent, a pull-down control center,
+     and a settings panel that mirrors the real S1Mods v1.6 tool. */
+  :root{
+    --bg:#f3f4f8; --panel:#ffffff; --panel-2:#f7f8fc; --line:#e2e5ee;
+    --ink:#121622; --ink-2:#4a5468; --ink-3:#8b94a7; --accent:#1266ff;
+    --shadow:0 1px 2px rgba(16,22,40,.06),0 12px 34px rgba(16,22,40,.10);
+    --radius:18px;
+    --sans:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --display:"Space Grotesk",var(--sans);
+    --mono:"Chakra Petch","Space Grotesk",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#070a12; --panel:#101624; --panel-2:#0c1120; --line:#1e2740;
+    --ink:#eaf0ff; --ink-2:#a3aec8; --ink-3:#6b768f; --accent:#4b8bff;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 48px rgba(0,0,0,.5); color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#070a12; --panel:#101624; --panel-2:#0c1120; --line:#1e2740;
+    --ink:#eaf0ff; --ink-2:#a3aec8; --ink-3:#6b768f; --accent:#4b8bff;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 48px rgba(0,0,0,.5); color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:1120px;margin:0 auto;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+    padding-block:clamp(22px,5vw,46px)}
+  h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.02em}
+
+  .mast{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:13px}
+  .mark{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;background:linear-gradient(145deg,#1266ff,#22e0d6);box-shadow:0 6px 18px rgba(18,102,255,.4)}
+  .mark svg{width:24px;height:24px}
+  .brand h1{font-size:clamp(23px,4.4vw,32px);line-height:1}
+  .brand p{margin:3px 0 0;font-size:12.5px;color:var(--ink-3);letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+  .lede{max-width:46ch;font-size:14.5px;color:var(--ink-2)}
+  .lede b{color:var(--ink);font-weight:600}
+
+  .controls{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center;margin:2px 0 18px}
+  .cgroup{display:flex;align-items:center;gap:9px}
+  .ctl-label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  .pills{display:inline-flex;gap:6px;background:var(--panel-2);border:1px solid var(--line);padding:5px;border-radius:13px}
+  .pill-btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:600;font-size:13px;color:var(--ink-2);padding:7px 12px;border-radius:9px;display:flex;align-items:center;gap:7px;transition:.18s}
+  .pill-btn .dot{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .pill-btn[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+  .dot-obsidian{background:#22e0d6}.dot-ember{background:#ff6a2b}.dot-solar{background:#0a84ff}
+  .dot-eco{background:#2fd98a}.dot-normal{background:#3b82f6}.dot-sport{background:#ff4d4d}.dot-hyper{background:#a855f7}
+
+  .device-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:clamp(14px,2.4vw,24px);box-shadow:var(--shadow)}
+  .screen-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .tab{appearance:none;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);padding:7px 13px;border-radius:999px;transition:.16s}
+  .tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+  .cluster{position:relative;width:100%;aspect-ratio:5/3;border-radius:16px;overflow:hidden;font-family:var(--mono);color:var(--d-ink);
+    background:var(--d-bg);box-shadow:inset 0 0 0 1px var(--d-line),inset 0 2px 40px rgba(0,0,0,.35);container-type:size;isolation:isolate;
+    --d-bg:radial-gradient(120% 90% at 50% -10%,#101b2b 0%,#070b12 55%,#04060b 100%);--d-solid:#0a111c;
+    --d-surf:rgba(255,255,255,.045);--d-surf-2:rgba(255,255,255,.08);--d-empty:rgba(255,255,255,.14);--d-line:rgba(255,255,255,.1);
+    --d-ink:#eaf4ff;--d-ink-2:#9fb0c8;--d-ink-3:#5f6f88;
+    --d-acc:#22e0d6;--d-glow:rgba(34,224,214,.5);
+    --d-good:#34e29b;--d-warn:#ffb020;--d-crit:#ff5368;--d-dis:#ff6a2b;--d-regen:#2fd98a;
+    --d-mode:#3b82f6}
+  .cluster[data-skin="ember"]{
+    --d-bg:radial-gradient(120% 90% at 50% -10%,#241209 0%,#120a06 55%,#0a0604 100%);--d-solid:#160d07;
+    --d-surf:rgba(255,255,255,.05);--d-surf-2:rgba(255,120,40,.12);--d-empty:rgba(255,200,170,.16);--d-line:rgba(255,160,110,.14);
+    --d-ink:#fff2e8;--d-ink-2:#d6b399;--d-ink-3:#8c7156;--d-acc:#ff6a2b;--d-glow:rgba(255,106,43,.45);
+    --d-good:#8fe36b;--d-warn:#ffc24a;--d-crit:#ff4d5e}
+  .cluster[data-skin="solar"]{
+    --d-bg:linear-gradient(180deg,#eef2f8 0%,#e3e9f3 100%);--d-solid:#f4f7fc;
+    --d-surf:rgba(10,30,60,.05);--d-surf-2:rgba(10,30,60,.1);--d-empty:rgba(10,30,60,.16);--d-line:rgba(10,30,60,.14);
+    --d-ink:#0b1424;--d-ink-2:#425067;--d-ink-3:#8793a8;--d-acc:#0a6bff;--d-glow:rgba(10,107,255,.28);
+    --d-good:#0a9d5c;--d-warn:#c67e00;--d-crit:#e23048;--d-dis:#e2591f;--d-regen:#0a9d5c}
+
+  .screen{position:absolute;inset:0;padding:4.2cqw 4.6cqw}
+  .screen[hidden]{display:none!important}
+  .statusbar{position:absolute;top:2.6cqh;left:4.6cqw;right:4.6cqw;display:flex;align-items:center;justify-content:space-between;font-size:2.6cqh;color:var(--d-ink-2);font-weight:600;z-index:4}
+  .statusbar .sb-r{display:flex;align-items:center;gap:1.8cqw}
+  .sb-chip{display:inline-flex;align-items:center;gap:.5ch;color:var(--d-ink)}
+  .sb-ic{width:2.8cqh;height:2.8cqh;color:var(--d-ink-2);display:block}
+  .grab{position:absolute;top:0;left:50%;transform:translateX(-50%);width:20cqw;height:3.6cqh;display:grid;place-items:end center;padding-bottom:.7cqh;cursor:pointer;z-index:7}
+  .grab::before{content:"";width:11cqw;height:.7cqh;border-radius:999px;background:var(--d-ink-3);opacity:.85}
+  .cluster.no-cc .grab{display:none}
+
+  .tile{background:var(--d-surf);border:1px solid var(--d-line);border-radius:2.2cqh;padding:1.1cqh 1.5cqw;display:flex;flex-direction:column;justify-content:center}
+  .tile .k{font-size:2cqh;color:var(--d-ink-3);letter-spacing:.09em;text-transform:uppercase;font-weight:600}
+
+  /* ---------- HOME ---------- */
+  .home-grid{position:absolute;inset:8.2cqh 4.6cqw 3cqh;display:grid;grid-template-columns:.9fr 1.45fr .9fr;grid-template-rows:1fr auto;gap:1.4cqh 2.2cqw;align-items:center}
+  .stack{display:flex;flex-direction:column;gap:1.3cqh}
+  .home-grid .left{grid-column:1;grid-row:1}
+  .home-grid .dial{grid-column:2;grid-row:1}
+  .home-grid .right{grid-column:3;grid-row:1}
+  .home-grid .dock{grid-column:1 / -1;grid-row:2}
+
+  .dial{position:relative;display:grid;place-items:center;cursor:pointer;align-self:center}
+  .dial svg{width:100%;height:auto;max-height:47cqh;filter:drop-shadow(0 0 16px var(--d-glow))}
+  .dial-core{position:absolute;text-align:center;line-height:1}
+  .dial-core .gear{font-size:13.5cqh;font-weight:700;color:var(--d-ink);letter-spacing:-.04em;transition:opacity .3s}
+  .dial-core .gear.spd{font-size:17cqh}
+  .dial-core .gear.spd u{font-size:3cqh;letter-spacing:.3em;display:block;text-decoration:none;color:var(--d-ink-2);margin-top:-.2cqh}
+  .dial-core .state{font-size:2.8cqh;letter-spacing:.4em;color:var(--d-mode);font-weight:700;text-indent:.4em;margin-top:.7cqh}
+  .dial-core .state.sm{font-size:2cqh;letter-spacing:.16em;text-indent:.16em}
+  .dial-hint{position:absolute;bottom:.4cqh;font-size:1.8cqh;color:var(--d-ink-3);font-weight:600;letter-spacing:.04em;text-align:center;width:100%}
+  .dial .darrow{position:absolute;left:50%;transform:translateX(-50%);color:var(--d-mode);opacity:0;pointer-events:none}
+  .dial .darrow svg{width:8cqh;height:8cqh;display:block;filter:drop-shadow(0 0 9px var(--d-glow))}
+  .dial .darrow.up{top:5.5cqh}.dial .darrow.down{bottom:5.5cqh}
+  .dial.rfwd .darrow.up{opacity:1;animation:bobup 1.6s ease-in-out infinite}
+  .dial.rback .darrow.down{opacity:1;animation:bobdown 1.6s ease-in-out infinite}
+  @keyframes bobup{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-.9cqh)}}
+  @keyframes bobdown{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(.9cqh)}}
+  .telltales{position:absolute;top:6.2cqh;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3.4cqw;z-index:5}
+  .tt{width:3.4cqh;height:3.4cqh;color:var(--d-ink-3);cursor:pointer;display:block}
+  .tt svg{width:100%;height:100%;display:block}
+  .tt.turn.on{color:var(--d-good);animation:blink 1s steps(1) infinite}
+  .tt.hl.low{color:var(--d-ink)}.tt.hl.high{color:var(--d-acc)}
+  @keyframes blink{50%{opacity:.18}}
+
+  .power .pval{font-size:4.2cqh;font-weight:700;line-height:1;margin-top:.2cqh}
+  .power .pval small{font-size:2.2cqh;color:var(--d-ink-2);font-weight:600}
+  .power .pbar{position:relative;height:1.5cqh;margin-top:.8cqh;border-radius:999px;background:var(--d-empty);overflow:hidden}
+  .power .pbar .mid{position:absolute;left:50%;top:0;bottom:0;width:.3cqh;background:var(--d-ink-3);transform:translateX(-50%);z-index:1}
+  .power .pbar i{position:absolute;top:0;bottom:0;border-radius:999px}
+  .power .plabels{display:flex;justify-content:space-between;font-size:1.6cqh;color:var(--d-ink-3);font-weight:600;margin-top:.4cqh;letter-spacing:.02em}
+
+  .rb .klabels{display:flex;justify-content:space-between;font-size:1.9cqh;color:var(--d-ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  .rb .rbtop{display:flex;align-items:flex-end;justify-content:space-between;gap:1cqw;margin-top:.1cqh}
+  .rb .rrange{font-size:4.2cqh;font-weight:700;color:var(--d-ink);line-height:1}
+  .rb .rrange small{font-size:2.2cqh;color:var(--d-ink-2);font-weight:600}
+  .rb .rpc{font-size:2.8cqh;font-weight:700;color:var(--d-good)}
+  .batt{position:relative;height:1.6cqh;border-radius:999px;overflow:hidden;margin-top:.8cqh;background:var(--d-empty)}
+  .batt .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#ff3d3d,#ff9f1a 34%,#ffe14d 55%,#7ae27a 78%,#2fd98a)}
+
+  .odo .ov{font-size:4.2cqh;font-weight:700;color:var(--d-ink);line-height:1;margin-top:.2cqh}
+  .odo .ov small{font-size:2.2cqh;color:var(--d-ink-2);font-weight:600}
+  .odo .orow{display:flex;justify-content:space-between;font-size:1.9cqh;color:var(--d-ink-2);font-weight:600;margin-top:.6cqh}
+  .odo .orow b{color:var(--d-ink)}
+  .trip .th{display:flex;align-items:center;gap:.9cqw;font-size:2cqh;color:var(--d-ink-3);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .trip .th svg{width:2.5cqh;height:2.5cqh;color:var(--d-mode)}
+  .trip .tbig{font-size:4.2cqh;font-weight:700;color:var(--d-ink);line-height:1;margin-top:.2cqh}
+  .trip .tbig small{font-size:2.2cqh;color:var(--d-ink-2);font-weight:600}
+  .trip .trow{display:flex;justify-content:space-between;font-size:1.9cqh;color:var(--d-ink-2);font-weight:600;margin-top:.5cqh}
+  .trip .trow b{color:var(--d-ink)}
+
+  .dock{display:flex;align-items:center;justify-content:center;gap:4cqw}
+  .dock .app{width:7.6cqh;height:7.6cqh;border-radius:2cqh;display:grid;place-items:center;background:var(--d-surf);border:1px solid var(--d-line);cursor:pointer;position:relative}
+  .dock .app svg{width:4.2cqh;height:4.2cqh}
+  .dock .app .nm{position:absolute;bottom:-2.8cqh;left:50%;transform:translateX(-50%);font-size:1.7cqh;color:var(--d-ink-3);white-space:nowrap;font-weight:600}
+  .trunkbtn{display:flex;flex-direction:column;align-items:center;gap:.5cqh;background:none;border:0;cursor:pointer;font-family:inherit}
+  .trunkbtn .bcircle{width:9.4cqh;height:9.4cqh;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--d-mode) 24%,transparent),var(--d-surf));border:1px solid color-mix(in srgb,var(--d-mode) 45%,transparent);transition:.2s}
+  .trunkbtn .bcircle svg{width:5cqh;height:5cqh}
+  .trunkbtn .blid{transform-origin:12px 14px;transition:transform .5s cubic-bezier(.3,1.4,.4,1)}
+  .trunkbtn .blabel{font-size:1.8cqh;color:var(--d-ink-2);font-weight:600}
+  .cluster.trunk-open .trunkbtn .blid{transform:rotate(-26deg) translateY(-1px)}
+  .cluster.trunk-open .trunkbtn .bcircle{background:linear-gradient(160deg,color-mix(in srgb,var(--d-mode) 40%,transparent),var(--d-surf));box-shadow:0 0 16px var(--d-glow)}
+  .trunk-toast{position:absolute;left:50%;bottom:15cqh;transform:translateX(-50%) translateY(1.2cqh);display:flex;align-items:center;gap:1.1cqw;background:var(--d-solid);border:1px solid color-mix(in srgb,var(--d-mode) 50%,transparent);border-radius:999px;padding:1cqh 2.2cqw;font-size:2.3cqh;font-weight:700;color:var(--d-ink);opacity:0;pointer-events:none;transition:.3s;z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .trunk-toast svg{width:3cqh;height:3cqh;color:var(--d-mode)}
+  .trunk-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .app-toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.95);background:var(--d-solid);border:1px solid color-mix(in srgb,var(--d-mode) 45%,transparent);border-radius:2.4cqh;padding:1.6cqh 2.8cqw;font-size:2.7cqh;font-weight:700;color:var(--d-ink);opacity:0;pointer-events:none;transition:.2s;z-index:6;box-shadow:0 12px 34px rgba(0,0,0,.5)}
+  .app-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+  /* ---------- theme sheet (long-press) ---------- */
+  .themesheet{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:rgba(2,6,14,.5);opacity:0;pointer-events:none;transition:.22s}
+  .cluster.theme-open .themesheet{opacity:1;pointer-events:auto}
+  .ts-card{background:var(--d-solid);border:1px solid var(--d-line);border-radius:3cqh;padding:2.4cqh 2.4cqw;box-shadow:0 18px 50px rgba(0,0,0,.5);text-align:center;transform:scale(.96);transition:.22s}
+  .cluster.theme-open .ts-card{transform:scale(1)}
+  .ts-h{font-size:2.4cqh;font-weight:700;color:var(--d-ink);margin-bottom:1.6cqh}
+  .ts-opts{display:flex;gap:1.6cqw}
+  .ts-opt{appearance:none;border:1px solid var(--d-line);background:var(--d-surf);cursor:pointer;font-family:inherit;border-radius:2cqh;padding:1.6cqh 1.8cqw;display:flex;flex-direction:column;align-items:center;gap:1cqh;color:var(--d-ink-2);font-weight:700;font-size:2cqh;transition:.14s}
+  .ts-opt .sw{width:7cqh;height:7cqh;border-radius:50%;border:2px solid rgba(255,255,255,.2)}
+  .ts-opt[aria-pressed="true"]{border-color:var(--d-acc);color:var(--d-ink);background:color-mix(in srgb,var(--d-acc) 16%,var(--d-surf))}
+  .sw-obsidian{background:radial-gradient(circle at 35% 30%,#1b3550,#06111f)}
+  .sw-ember{background:radial-gradient(circle at 35% 30%,#3a1a0c,#160d07)}
+  .sw-solar{background:radial-gradient(circle at 35% 30%,#ffffff,#d6e2f2)}
+
+  /* ---------- RIDE MODES ---------- */
+  .modes{position:absolute;inset:8.4cqh 4.6cqw 3cqh;overflow:auto;display:flex;flex-direction:column;gap:1.8cqh;scrollbar-width:thin}
+  .modes h3.sec{font-size:2.3cqh;letter-spacing:.14em;text-transform:uppercase;color:var(--d-ink-3);margin-bottom:1.2cqh;font-family:var(--mono);font-weight:600}
+  .mrow{display:grid;grid-template-columns:1.1fr 1fr;gap:2cqw}
+  .modelist{display:flex;flex-direction:column;gap:1cqh}
+  .mode{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.4cqw;cursor:pointer;background:var(--d-surf);border:1px solid var(--d-line);border-radius:2.2cqh;padding:1.3cqh 1.6cqw;transition:.16s}
+  .mode[aria-pressed="true"]{border-color:var(--m);background:linear-gradient(180deg,color-mix(in srgb,var(--m) 16%,transparent),var(--d-surf));box-shadow:0 0 0 1px var(--m) inset}
+  .mode .ic{width:5cqh;height:5cqh;border-radius:1.5cqh;display:grid;place-items:center;background:var(--d-surf-2);color:var(--m)}
+  .mode .ic svg{width:3cqh;height:3cqh}
+  .mode .nm{font-size:2.9cqh;font-weight:700;color:var(--d-ink);line-height:1.1}
+  .mode .sub{font-size:1.9cqh;color:var(--d-ink-3);font-weight:500}
+  .mode .km{text-align:right}.mode .km b{font-size:3.8cqh;font-weight:700;color:var(--m);line-height:1}.mode .km span{font-size:1.8cqh;color:var(--d-ink-3);display:block;font-weight:600}
+  .exp{background:linear-gradient(180deg,color-mix(in srgb,var(--d-mode) 16%,transparent),var(--d-surf));border:1px solid color-mix(in srgb,var(--d-mode) 45%,transparent);border-radius:2.6cqh;padding:1.8cqh 1.8cqw;display:flex;flex-direction:column;justify-content:center}
+  .exp .lab{font-size:2.1cqh;color:var(--d-ink-2);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+  .exp .big{font-size:9cqh;font-weight:700;color:var(--d-mode);line-height:.9;margin:.4cqh 0}.exp .big small{font-size:3cqh;color:var(--d-ink-2)}
+  .exp .sub{font-size:2cqh;color:var(--d-ink-3);font-weight:600}
+  .telemetry{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw}
+  .tcell{background:var(--d-surf);border:1px solid var(--d-line);border-radius:2.2cqh;padding:1.4cqh 1.3cqw;display:flex;flex-direction:column;gap:.7cqh}
+  .tcell .th{display:flex;align-items:center;gap:.8cqw;font-size:1.9cqh;color:var(--d-ink-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+  .tcell .th svg{width:2.8cqh;height:2.8cqh;color:var(--d-acc)}
+  .tcell .tv{font-size:3.6cqh;font-weight:700;color:var(--d-ink);line-height:1}.tcell .tv small{font-size:2cqh;color:var(--d-ink-2);font-weight:600}
+  .tcell .tsub{font-size:1.9cqh;font-weight:600}
+  .stats{background:var(--d-surf);border:1px solid var(--d-line);border-radius:2.6cqh;padding:1.6cqh 1.8cqw}
+  .stats .sh{display:flex;align-items:center;justify-content:space-between}
+  .stats .sh .t{font-size:2.3cqh;font-weight:700;color:var(--d-ink)}
+  .stats .sh .d{font-size:5cqh;font-weight:700;color:var(--d-ink)}.stats .sh .d small{font-size:2.2cqh;color:var(--d-ink-2)}
+  .stats .segbar{height:1.6cqh;border-radius:999px;overflow:hidden;display:flex;margin:1.2cqh 0 1.3cqh;background:var(--d-empty)}
+  .stats .segbar i{height:100%}
+  .stats .modegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2cqw}
+  .stats .mstat{background:var(--d-surf-2);border-radius:1.6cqh;padding:1cqh 1cqw;text-align:center}
+  .stats .mstat .ml{font-size:1.9cqh;font-weight:700;letter-spacing:.06em}
+  .stats .mstat .mv{font-size:3cqh;font-weight:700;color:var(--d-ink);line-height:1.1}.stats .mstat .mv small{font-size:1.8cqh;color:var(--d-ink-2)}
+
+  /* ---------- APPS (real-looking icons) ---------- */
+  .launch{position:absolute;inset:8.8cqh 4.6cqw 3.4cqh;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:1.8cqw 1.6cqw;align-content:start}
+  .lapp{display:flex;flex-direction:column;align-items:center;gap:.9cqh;cursor:pointer}
+  .lapp .ico{width:100%;aspect-ratio:1;max-height:14cqh;border-radius:3.4cqh;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14);transition:.16s}
+  .lapp .ico svg{width:7.6cqh;height:7.6cqh}
+  .lapp .lbl{font-size:2cqh;color:var(--d-ink-2);font-weight:600;text-align:center}
+  .lapp:hover .ico{transform:translateY(-.7cqh)}
+
+  /* ---------- SETTINGS (S1Mods v1.6) ---------- */
+  .settings{position:absolute;inset:8.4cqh 4.6cqw 3cqh;display:grid;grid-template-columns:32% 1fr;gap:2.2cqw}
+  .setrail{display:flex;flex-direction:column;gap:.8cqh;overflow:auto;scrollbar-width:thin;padding-right:.4cqw}
+  .setcat{display:flex;align-items:center;gap:1.1cqw;background:var(--d-surf);border:1px solid var(--d-line);border-radius:1.8cqh;padding:1.15cqh 1.3cqw;cursor:pointer;color:var(--d-ink-2);font-weight:600;font-size:2.2cqh;transition:.14s;text-align:left;width:100%;font-family:inherit}
+  .setcat svg{width:2.9cqh;height:2.9cqh;flex:none}
+  .setcat[aria-pressed="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--d-mode) 18%,transparent),var(--d-surf));border-color:var(--d-mode);color:var(--d-ink)}
+  .setpane{background:var(--d-surf);border:1px solid var(--d-line);border-radius:2.4cqh;padding:1.6cqh 2cqw;overflow:auto;scrollbar-width:thin}
+  .setpane[hidden]{display:none}
+  .setpane h4{font-family:var(--mono);font-size:2.4cqh;color:var(--d-ink);margin:0 0 .4cqh;font-weight:700}
+  .setpane .psub{font-size:1.9cqh;color:var(--d-ink-3);font-weight:500;margin-bottom:1.2cqh}
+  .setrow{display:flex;align-items:center;justify-content:space-between;gap:1cqw;padding:1.05cqh 0;border-bottom:1px solid var(--d-line);font-size:2.2cqh}
+  .setrow:last-child{border-bottom:0}
+  .setrow .k{color:var(--d-ink-2);font-weight:600}
+  .setrow .v{color:var(--d-ink);font-weight:700}.setrow .v.acc{color:var(--d-mode)}.setrow .v.good{color:var(--d-good)}
+  .chipbtn{font-family:inherit;font-weight:700;font-size:1.9cqh;color:var(--d-mode);background:color-mix(in srgb,var(--d-mode) 16%,transparent);border:1px solid color-mix(in srgb,var(--d-mode) 40%,transparent);border-radius:999px;padding:.5cqh 1.3cqw;cursor:pointer}
+  .sw{width:6.6cqh;height:3.4cqh;border-radius:999px;background:var(--d-empty);border:1px solid var(--d-line);position:relative;cursor:pointer;flex:none;transition:.16s}
+  .sw::after{content:"";position:absolute;top:50%;left:.5cqh;width:2.6cqh;height:2.6cqh;border-radius:50%;background:var(--d-ink-3);transform:translateY(-50%);transition:.16s}
+  .sw[aria-pressed="true"]{background:var(--d-mode);border-color:var(--d-mode)}
+  .sw[aria-pressed="true"]::after{left:calc(100% - 3.1cqh);background:#fff}
+  .themechips{display:flex;gap:1cqw;padding:1cqh 0}
+  .tchip{appearance:none;font-family:inherit;cursor:pointer;border:1px solid var(--d-line);background:var(--d-surf-2);border-radius:1.6cqh;padding:1cqh 1.2cqw;display:flex;align-items:center;gap:.8cqw;color:var(--d-ink-2);font-weight:600;font-size:2cqh;transition:.14s}
+  .tchip .d{width:2.6cqh;height:2.6cqh;border-radius:50%;border:1px solid rgba(255,255,255,.2)}
+  .tchip[aria-pressed="true"]{border-color:var(--d-acc);color:var(--d-ink);background:color-mix(in srgb,var(--d-acc) 14%,var(--d-surf-2))}
+  .presetgrid{display:grid;grid-template-columns:1fr 1fr;gap:1cqw;margin-top:1cqh}
+  .preset{font-family:var(--mono);font-size:1.9cqh;color:var(--d-ink-2);background:var(--d-solid);border:1px solid var(--d-line);border-radius:1.4cqh;padding:1cqh 1.2cqw;text-align:left}
+  .preset b{color:var(--d-acc);font-weight:600}
+  .riskbar{margin-top:1.2cqh;display:flex;align-items:center;gap:1cqw;background:color-mix(in srgb,var(--d-crit) 14%,transparent);border:1px solid color-mix(in srgb,var(--d-crit) 40%,transparent);border-radius:1.6cqh;padding:1.1cqh 1.4cqw;color:var(--d-ink);font-size:1.9cqh;font-weight:600}
+  .riskbar svg{width:2.8cqh;height:2.8cqh;color:var(--d-crit);flex:none}
+  .socials{display:flex;gap:1cqw;margin-top:1.2cqh}
+  .socials a{flex:1;text-align:center;text-decoration:none;color:var(--d-ink);background:var(--d-surf-2);border:1px solid var(--d-line);border-radius:1.4cqh;padding:1cqh 0;font-weight:600;font-size:1.9cqh}
+
+  /* ---------- CHARGE (detailed) ---------- */
+  .charge{position:absolute;inset:8.2cqh 4.6cqw 3.4cqh;display:grid;grid-template-columns:.95fr 1.05fr;gap:2.4cqw;align-items:center}
+  .charge .cleft{display:flex;flex-direction:column;align-items:center;gap:1cqh}
+  .charge .cdial{position:relative;width:100%;display:grid;place-items:center}
+  .charge .cdial svg{width:100%;max-height:34cqh;filter:drop-shadow(0 0 16px var(--d-glow))}
+  .charge .cdial .ctr{position:absolute;text-align:center;line-height:1}
+  .charge .cdial .ctr .pc{font-size:9cqh;font-weight:700;color:var(--d-ink)}
+  .charge .cdial .ctr .st{font-size:2.2cqh;color:var(--d-acc);letter-spacing:.18em;font-weight:600;text-transform:uppercase}
+  .charge .ctag{display:flex;gap:1cqw;font-size:1.9cqh}
+  .charge .ctag span{background:var(--d-surf);border:1px solid var(--d-line);border-radius:999px;padding:.5cqh 1.2cqw;color:var(--d-ink-2);font-weight:600}
+  .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw}
+  .cgrid .cx{background:var(--d-surf);border:1px solid var(--d-line);border-radius:2cqh;padding:1.2cqh 1.3cqw}
+  .cgrid .cx .k{font-size:1.8cqh;color:var(--d-ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  .cgrid .cx .v{font-size:3cqh;color:var(--d-ink);font-weight:700;line-height:1.1;margin-top:.3cqh}
+  .cgrid .cx .v small{font-size:1.9cqh;color:var(--d-ink-2);font-weight:600}
+  .cgrid .cx .v.acc{color:var(--d-acc)}.cgrid .cx .v.good{color:var(--d-good)}.cgrid .cx .v.mode{color:var(--d-mode)}
+
+  /* ---------- LOCK (detailed, no pulldown) ---------- */
+  .lock{position:absolute;inset:0;display:grid;grid-template-columns:1.15fr auto;align-items:center;padding:7cqh 5.5cqw 5cqh;gap:3cqw}
+  .lock .clk{font-size:15cqh;font-weight:700;color:var(--d-ink);line-height:.82;letter-spacing:-.03em}
+  .lock .dt{font-size:2.8cqh;color:var(--d-ink-2);font-weight:600;margin-top:.8cqh}
+  .lock .greet{font-size:2.3cqh;color:var(--d-ink-3);font-weight:600;margin-top:.3cqh}
+  .lock .cst{display:inline-flex;align-items:center;gap:1.2cqw;background:var(--d-surf);border:1px solid var(--d-line);border-radius:999px;padding:1cqh 1.8cqw;font-size:2.4cqh;color:var(--d-good);font-weight:700;width:max-content;margin-top:1.6cqh}
+  .lock .cst svg{width:3cqh;height:3cqh}
+  .lock .linfo{display:flex;gap:1.4cqw;margin-top:1.6cqh}
+  .lock .linfo .li{background:var(--d-surf);border:1px solid var(--d-line);border-radius:1.8cqh;padding:1cqh 1.4cqw}
+  .lock .linfo .li .k{font-size:1.7cqh;color:var(--d-ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  .lock .linfo .li .v{font-size:3cqh;color:var(--d-ink);font-weight:700;line-height:1.1}.lock .linfo .li .v small{font-size:1.8cqh;color:var(--d-ink-2)}
+  .lock .notif{display:flex;align-items:center;gap:1cqw;margin-top:1.4cqh;font-size:2.1cqh;color:var(--d-ink-2);font-weight:600}
+  .lock .notif svg{width:2.8cqh;height:2.8cqh;color:var(--d-mode)}
+  .padwrap{display:flex;flex-direction:column;align-items:center;gap:1cqh}
+  .padwrap .pl{font-size:2cqh;color:var(--d-ink-3);font-weight:600;letter-spacing:.08em}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4cqw}
+  .pad button{width:8.4cqh;height:8.4cqh;border-radius:50%;border:1px solid var(--d-line);background:var(--d-surf);color:var(--d-ink);font-family:var(--mono);font-size:4cqh;font-weight:600;cursor:pointer;transition:.12s}
+  .pad button:hover{background:var(--d-surf-2);border-color:var(--d-mode)}
+  .pad .dots{grid-column:1 / -1;display:flex;justify-content:center;gap:1.4cqw;margin-bottom:.3cqh}
+  .pad .dots i{width:1.9cqh;height:1.9cqh;border-radius:50%;background:var(--d-ink-3)}.pad .dots i.on{background:var(--d-mode)}
+
+  /* ---------- MAPS ---------- */
+  .maps{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+    background:radial-gradient(60% 60% at 30% 30%,color-mix(in srgb,var(--d-mode) 18%,transparent),transparent),
+      repeating-linear-gradient(55deg,var(--d-line) 0 1px,transparent 1px 7cqh),
+      repeating-linear-gradient(-35deg,var(--d-line) 0 1px,transparent 1px 7cqh)}
+  .maps .route{position:absolute;inset:0}.maps .route svg{width:100%;height:100%}
+  .maps .mcard{position:relative;background:var(--d-solid);border:1px solid var(--d-line);border-radius:2.6cqh;padding:2cqh 3cqw;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .maps .mcard .big{font-size:4.4cqh;font-weight:700;color:var(--d-ink)}
+  .maps .mcard .sub{font-size:2.2cqh;color:var(--d-ink-2);font-weight:600}
+  .maps .mcard .eta{font-size:2.1cqh;color:var(--d-mode);font-weight:700;margin-top:.6cqh}
+
+  /* ---------- CONTROL CENTER ---------- */
+  .cc-scrim{position:absolute;inset:0;z-index:7;background:rgba(2,6,14,.42);opacity:0;pointer-events:none;transition:opacity .3s}
+  .cluster.cc-open .cc-scrim{opacity:1;pointer-events:auto}
+  .cc{position:absolute;top:0;left:0;right:0;z-index:8;transform:translateY(-101%);transition:transform .34s cubic-bezier(.3,.9,.3,1);
+    background:linear-gradient(180deg,color-mix(in srgb,var(--d-solid) 92%,#fff 8%),var(--d-solid));
+    border-bottom:1px solid var(--d-line);border-radius:0 0 3cqh 3cqh;box-shadow:0 18px 40px rgba(0,0,0,.45);
+    padding:4cqh 4.6cqw 2.4cqh;display:flex;flex-direction:column;gap:1.4cqh}
+  .cluster.cc-open .cc{transform:translateY(0)}
+  .cc .cchead{display:flex;align-items:center;justify-content:space-between;font-size:2.3cqh;color:var(--d-ink-2);font-weight:600}
+  .cc .cchead .tog{display:flex;gap:1.1cqw}
+  .cc .mini{width:4.8cqh;height:4.8cqh;border-radius:50%;display:grid;place-items:center;background:var(--d-surf);border:1px solid var(--d-line);color:var(--d-acc)}.cc .mini svg{width:2.7cqh;height:2.7cqh}
+  .cc .ccgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2cqw}
+  .toggle{appearance:none;border:1px solid var(--d-line);background:var(--d-surf);cursor:pointer;border-radius:1.9cqh;padding:1.2cqh 1cqw;display:flex;flex-direction:column;align-items:center;gap:.7cqh;color:var(--d-ink-2);font-family:inherit;transition:.14s}
+  .toggle svg{width:3.2cqh;height:3.2cqh}.toggle span{font-size:1.9cqh;font-weight:600}
+  .toggle[aria-pressed="true"]{background:color-mix(in srgb,var(--d-acc) 22%,transparent);border-color:var(--d-acc);color:var(--d-ink)}
+  .ccbottom{display:grid;grid-template-columns:1.2fr 1fr;gap:1.6cqw}
+  .regenseg{display:flex;flex-direction:column;gap:.9cqh}.regenseg .lab{font-size:1.9cqh;color:var(--d-ink-3);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .seg{display:flex;gap:.8cqw;background:var(--d-surf);border:1px solid var(--d-line);border-radius:1.6cqh;padding:.6cqh}
+  .seg button{flex:1;appearance:none;border:0;background:none;cursor:pointer;font-family:inherit;font-size:2cqh;font-weight:600;color:var(--d-ink-2);padding:.9cqh 0;border-radius:1.2cqh;transition:.14s}
+  .seg button[aria-pressed="true"]{background:var(--d-mode);color:#fff}
+  .sliders{display:flex;flex-direction:column;gap:1cqh;justify-content:center}
+  .srow{display:flex;align-items:center;gap:1.2cqw;background:var(--d-surf);border:1px solid var(--d-line);border-radius:1.6cqh;padding:1cqh 1.4cqw}
+  .srow svg{width:3cqh;height:3cqh;color:var(--d-ink-2);flex:none}.srow input{flex:1;accent-color:var(--d-acc)}.srow output{font-size:2cqh;font-weight:700;color:var(--d-ink);min-width:4ch;text-align:right}
+  .ccfoot{text-align:center;font-size:1.9cqh;color:var(--d-ink-3);font-weight:600;cursor:pointer}
+
+  .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:22px}
+  .note{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px;box-shadow:var(--shadow)}
+  .note h3{font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .note h3 .n{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700;background:color-mix(in srgb,var(--accent) 14%,transparent);width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none}
+  .note p{margin:0;font-size:13px;color:var(--ink-2)}.note b{color:var(--ink);font-weight:600}
+  .foot{margin-top:24px;font-size:12px;color:var(--ink-3);line-height:1.6}.foot b{color:var(--ink-2)}
+
+  @media (max-width:720px){
+    .mrow{grid-template-columns:1fr}.telemetry{grid-template-columns:repeat(2,1fr)}
+    .charge{grid-template-columns:1fr;gap:1.6cqh}.lock{grid-template-columns:1fr;gap:2.4cqh;justify-items:center;text-align:center}
+    .ccbottom{grid-template-columns:1fr}.settings{grid-template-columns:36% 1fr}.launch{grid-template-columns:repeat(4,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<style id="pulse-app-mode">
+/* ===== Pulse HMI — on-device app mode =====
+   Show ONLY the cluster, locked to the screen. Hide the designer-showcase
+   chrome (header, preview pills, tab bar, explainer notes) and stop the page
+   scrolling — the scroll was what smeared the tripled / ghosted copies. */
+html,body{margin:0!important;padding:0!important;height:100%;width:100%;overflow:hidden;background:#000;}
+/* Generically hide EVERYTHING except the wrap -> device-shell -> cluster chain,
+   so any showcase element (header, pills, tab bar, notes, footer/legal credits)
+   is gone without having to name each one. */
+body > *:not(.wrap){display:none!important;}
+.wrap{max-width:none!important;width:100vw!important;height:100vh!important;margin:0!important;padding:0!important;display:block!important;}
+.wrap > *:not(.device-shell){display:none!important;}
+.device-shell{border:0!important;border-radius:0!important;padding:0!important;margin:0!important;background:#000!important;box-shadow:none!important;width:100vw!important;height:100vh!important;display:flex!important;align-items:center;justify-content:center;}
+.device-shell > *:not(.cluster){display:none!important;}
+.cluster{width:min(100vw,calc(100vh*5/3))!important;height:min(100vh,calc(100vw*3/5))!important;border-radius:0!important;margin:0!important;}
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2v7m0 0 4-3m-4 3L8 6m4 16a7 7 0 1 0-7-7" stroke="#06110f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div><h1>Pulse HMI</h1><p>A theme for S1Mods</p></div>
+    </div>
+    <p class="lede">A 2027 visual theme for the Ola S1 cluster and the <b>S1Mods v1.6</b> tool — mode-aware colour, a smooth bipolar power meter, a pull-down control center, and a settings panel that carries S1Mods' real features.</p>
+  </header>
+
+  <div class="controls">
+    <div class="cgroup"><span class="ctl-label">Theme</span>
+      <div class="pills" role="group" aria-label="Cluster theme" id="skins">
+        <button class="pill-btn" data-skin="obsidian" aria-pressed="true"><span class="dot dot-obsidian"></span>Obsidian</button>
+        <button class="pill-btn" data-skin="ember" aria-pressed="false"><span class="dot dot-ember"></span>Ember</button>
+        <button class="pill-btn" data-skin="solar" aria-pressed="false"><span class="dot dot-solar"></span>Solar</button>
+      </div>
+    </div>
+    <div class="cgroup"><span class="ctl-label">Mode</span>
+      <div class="pills" role="group" aria-label="Ride mode" id="modepills">
+        <button class="pill-btn" data-mode="eco" aria-pressed="false"><span class="dot dot-eco"></span>Eco</button>
+        <button class="pill-btn" data-mode="normal" aria-pressed="true"><span class="dot dot-normal"></span>Normal</button>
+        <button class="pill-btn" data-mode="sport" aria-pressed="false"><span class="dot dot-sport"></span>Sport</button>
+        <button class="pill-btn" data-mode="hyper" aria-pressed="false"><span class="dot dot-hyper"></span>Hyper</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="device-shell">
+    <div class="screen-tabs" role="tablist" aria-label="Screen">
+      <button class="tab" role="tab" aria-selected="true"  data-screen="home">Home</button>
+      <button class="tab" role="tab" aria-selected="false" data-screen="modes">Ride&nbsp;Modes</button>
+      <button class="tab" role="tab" aria-selected="false" data-screen="apps">Apps</button>
+      <button class="tab" role="tab" aria-selected="false" data-screen="maps">Maps</button>
+      <button class="tab" role="tab" aria-selected="false" data-screen="charge">Charging</button>
+      <button class="tab" role="tab" aria-selected="false" data-screen="settings">Settings</button>
+      <button class="tab" role="tab" aria-selected="false" data-screen="lock">Lock</button>
+    </div>
+
+    <div class="cluster" id="cluster" data-skin="obsidian" data-mode="normal" style="--d-mode:#3b82f6">
+      <div class="cc-scrim" id="cc-scrim"></div>
+      <div class="grab" id="grab" title="Pull down for Control Center"></div>
+
+      <!-- theme sheet (long-press) -->
+      <div class="themesheet" id="themesheet">
+        <div class="ts-card">
+          <div class="ts-h">Cluster theme</div>
+          <div class="ts-opts" id="ts-opts">
+            <button class="ts-opt" data-skin="obsidian" aria-pressed="true"><span class="sw sw-obsidian"></span>Obsidian</button>
+            <button class="ts-opt" data-skin="ember" aria-pressed="false"><span class="sw sw-ember"></span>Ember</button>
+            <button class="ts-opt" data-skin="solar" aria-pressed="false"><span class="sw sw-solar"></span>Solar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CONTROL CENTER ===== -->
+      <div class="cc" id="cc" aria-label="Control center">
+        <div class="cchead"><span>9:18 PM · Sun 29 Nov</span>
+          <div class="tog">
+            <span class="mini"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            <span class="mini"><svg viewBox="0 0 24 24" fill="none"><path d="M7 7l10 10-5 4V3l5 4L7 17" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          </div>
+        </div>
+        <div class="ccgrid">
+          <button class="toggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Boost</span></button>
+          <button class="toggle" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8"/></svg><span>Lock</span></button>
+          <button class="toggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><path d="M5 18V9l7-5 7 5v9" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 18v-5h6v5" stroke="currentColor" stroke-width="1.8"/></svg><span>Hill Hold</span></button>
+          <button class="toggle" aria-pressed="false" id="t-dark"><svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Dark Mode</span></button>
+          <button class="toggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Hazard</span></button>
+          <button class="toggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 1 2.3 5.6M4 12V7m0 5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset Trip</span></button>
+          <button class="toggle" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Smart DRL</span></button>
+          <button class="toggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Stock Dash</span></button>
+        </div>
+        <div class="ccbottom">
+          <div class="regenseg"><span class="lab">Regenerative Braking</span>
+            <div class="seg" role="group"><button aria-pressed="true">Default</button><button aria-pressed="false">Low</button><button aria-pressed="false">High</button><button aria-pressed="false">Off</button></div>
+          </div>
+          <div class="sliders">
+            <div class="srow"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="range" min="0" max="100" value="5" aria-label="Brightness"><output>5%</output></div>
+            <div class="srow"><svg viewBox="0 0 24 24" fill="none"><path d="M4 9v6h4l5 4V5L8 9H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="range" min="0" max="100" value="87" aria-label="Volume"><output>87%</output></div>
+          </div>
+        </div>
+        <div class="ccfoot" id="cc-close">▲ Swipe up to close</div>
+      </div>
+
+      <!-- ===== HOME ===== -->
+      <div class="screen" id="s-home">
+        <div class="statusbar">
+          <span class="sb-chip" id="home-mode-chip" style="color:var(--d-mode)">NORMAL · Ready</span>
+          <span class="sb-r">
+            <svg class="sb-ic" viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            <svg class="sb-ic" viewBox="0 0 24 24" fill="none"><path d="M7 7l10 10-5 4V3l5 4L7 17" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span class="sb-chip soc" data-soc="64">64%</span><span class="sb-chip">8:39</span>
+          </span>
+        </div>
+        <div class="telltales" aria-label="Tell-tales">
+          <span class="tt turn left" id="tt-left" title="Left indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M14 5l-7 7 7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tt hl low" id="tt-hl" title="Headlight — tap for low / high / off"><svg id="hl-ico" viewBox="0 0 24 24" fill="none"></svg></span>
+          <span class="tt turn right" id="tt-right" title="Right indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M10 5l7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="home-grid">
+          <div class="stack left">
+            <div class="tile power">
+              <div class="k">Power</div>
+              <div class="pval"><span id="pw" style="color:var(--d-dis)">−2.3</span> <small>kW</small></div>
+              <div class="pbar"><span class="mid"></span><i id="pfill"></i></div>
+              <div class="plabels"><span>Regen</span><span>Discharge</span></div>
+            </div>
+            <div class="tile rb">
+              <div class="klabels"><span>Range</span><span>Battery</span></div>
+              <div class="rbtop"><div class="rrange"><span id="pulse-range">91</span> <small>km</small></div><div class="rpc soc" data-soc="64">64%</div></div>
+              <div class="batt"><span class="fill" style="width:64%"></span></div>
+            </div>
+          </div>
+
+          <div class="dial" id="dial" title="Tap to simulate riding">
+            <svg viewBox="0 0 220 220" aria-hidden="true">
+              <defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--d-mode)"/><stop offset="1" stop-color="color-mix(in srgb,var(--d-mode) 40%,#ffffff)"/></linearGradient></defs>
+              <circle cx="110" cy="110" r="96" fill="none" stroke="var(--d-line)" stroke-width="3"/>
+              <circle id="dialarc" cx="110" cy="110" r="96" fill="none" stroke="url(#dg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="452" stroke-dashoffset="150" transform="rotate(135 110 110)"/>
+            </svg>
+            <div class="darrow up"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 L22 14 H15.5 V21 H8.5 V14 H2 Z" fill="currentColor"/></svg></div>
+            <div class="darrow down"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21 L2 10 H8.5 V3 H15.5 V10 H22 Z" fill="currentColor"/></svg></div>
+            <div class="dial-core"><div class="gear" id="dial-gear">P</div><div class="state" id="dial-state">PARKED</div></div>
+            <div class="dial-hint" id="dial-hint">Side-stand up to ride</div>
+          </div>
+
+          <div class="stack right">
+            <div class="tile odo">
+              <div class="k">Odometer</div>
+              <div class="ov"><span id="pulse-odo">9 641</span> <small>km</small></div>
+              <div class="orow"><span>Trip A</span><b id="pulse-tripA">32 km</b></div>
+            </div>
+            <div class="tile trip">
+              <div class="th"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.2" fill="currentColor"/></svg> Current Trip</div>
+              <div class="tbig"><span id="pulse-tripDist">14.2</span> <small>km</small></div>
+              <div class="trow"><span id="pulse-tripTime">31 min</span><b id="pulse-tripAvg">27 km/h</b></div>
+            </div>
+          </div>
+
+          <nav class="dock" aria-label="Home dock">
+            <span class="app" data-launch="aa" title="Android Auto"><svg viewBox="0 0 24 24" fill="none"><path d="M4 18 9.2 7.2a3.1 3.1 0 0 1 5.6 0L20 18" stroke="var(--d-good)" stroke-width="1.9" stroke-linecap="round"/><circle cx="8.3" cy="14" r="1.3" fill="var(--d-good)"/><circle cx="15.7" cy="14" r="1.3" fill="var(--d-good)"/></svg><span class="nm">Android Auto</span></span>
+            <button class="trunkbtn" id="trunkbtn" aria-pressed="false">
+              <span class="bcircle"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="14" width="18" height="6" rx="1.5" stroke="var(--d-mode)" stroke-width="1.8"/><path class="blid" d="M4 14 L12 8 L20 14" stroke="var(--d-mode)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="blabel" id="trunk-label">Open Trunk</span>
+            </button>
+            <span class="app" data-launch="carplay" title="Apple CarPlay"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="4" stroke="var(--d-ink)" stroke-width="1.8"/><path d="M8.5 15c.7-2.4 2-3.6 3.5-3.6S14.8 12.6 15.5 15" stroke="var(--d-ink)" stroke-width="1.8" stroke-linecap="round"/></svg><span class="nm">CarPlay</span></span>
+          </nav>
+        </div>
+
+        <div class="trunk-toast" id="trunk-toast"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Trunk Opened</div>
+      </div>
+
+      <!-- ===== RIDE MODES ===== -->
+      <div class="screen" id="s-modes" hidden>
+        <div class="statusbar"><span class="sb-chip">Ride Modes</span>
+          <span class="sb-r"><svg class="sb-ic" viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sb-chip soc" data-soc="64">64%</span><span class="sb-chip">8:39</span></span></div>
+        <div class="modes">
+          <div class="mrow">
+            <div>
+              <h3 class="sec">Mode — expected range</h3>
+              <div class="modelist" id="modelist">
+                <button class="mode" data-mode="eco" data-wh="21" style="--m:#2fd98a" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13c0-5 5-8 9-8-1 8-5 11-9 11v-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span><span class="nm">Eco</span><br><span class="sub">Max efficiency · 60 km/h</span></span><span class="km"><b data-km>—</b><span>km</span></span></button>
+                <button class="mode" data-mode="normal" data-wh="28" style="--m:#3b82f6" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="nm">Normal</span><br><span class="sub">Daily balance · 85 km/h</span></span><span class="km"><b data-km>—</b><span>km</span></span></button>
+                <button class="mode" data-mode="sport" data-wh="38" style="--m:#ff4d4d" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span><span class="nm">Sport</span><br><span class="sub">Quick throttle · 115 km/h</span></span><span class="km"><b data-km>—</b><span>km</span></span></button>
+                <button class="mode" data-mode="hyper" data-wh="49" style="--m:#a855f7" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h4l2-6 4 12 2-6h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="nm">Hyper</span><br><span class="sub">Full power · 141 km/h</span></span><span class="km"><b data-km>—</b><span>km</span></span></button>
+              </div>
+            </div>
+            <aside class="exp">
+              <div class="lab">Expected Range · <span id="exp-mode">Normal</span></div>
+              <div class="big"><span id="exp-km">91</span> <small>km</small></div>
+              <div class="sub">at 64% · from your real riding, not the IDC claim</div>
+            </aside>
+          </div>
+          <div class="telemetry">
+            <div class="tcell"><div class="th"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="15" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M19 11h2v3h-2" stroke="currentColor" stroke-width="1.8"/></svg> Battery</div><div class="tv soc" data-soc="64">64<small>%</small></div><div class="tsub" style="color:var(--d-good)">28°C · Healthy</div></div>
+            <div class="tcell"><div class="th"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4l3 2M12 4v1m0 14v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Motor</div><div class="tv">Ready</div><div class="tsub" style="color:var(--d-warn)">41°C · Nominal</div></div>
+            <div class="tcell"><div class="th"><svg viewBox="0 0 24 24" fill="none"><path d="M4 18 10 10l4 4 6-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Efficiency</div><div class="tv">28 <small>Wh/km</small></div><div class="tsub" style="color:var(--d-good)">▲ 6% vs avg</div></div>
+            <div class="tcell"><div class="th"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 1 2.3 5.6M4 12V7m0 5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Regen</div><div class="tv" style="color:var(--d-regen)">+5.4 <small>km</small></div><div class="tsub" style="color:var(--d-ink-3)">recovered today</div></div>
+          </div>
+          <div class="stats">
+            <div class="sh"><span class="t">Today's Ride Stats · Distance Travelled</span><span class="d">97.1 <small>km</small></span></div>
+            <div class="segbar"><i style="width:19%;background:#2fd98a"></i><i style="width:80%;background:#3b82f6"></i><i style="width:0.6%;background:#ff4d4d"></i><i style="width:0.4%;background:#a855f7"></i></div>
+            <div class="modegrid">
+              <div class="mstat"><div class="ml" style="color:#2fd98a">ECO</div><div class="mv">18.8 <small>km</small></div></div>
+              <div class="mstat"><div class="ml" style="color:#3b82f6">NORMAL</div><div class="mv">78.0 <small>km</small></div></div>
+              <div class="mstat"><div class="ml" style="color:#ff4d4d">SPORT</div><div class="mv">0.1 <small>km</small></div></div>
+              <div class="mstat"><div class="ml" style="color:#a855f7">HYPER</div><div class="mv">0.2 <small>km</small></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== APPS ===== -->
+      <div class="screen" id="s-apps" hidden>
+        <div class="statusbar"><span class="sb-chip">Apps</span>
+          <span class="sb-r"><svg class="sb-ic" viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sb-chip soc" data-soc="64">64%</span><span class="sb-chip">8:39</span></span></div>
+        <div class="launch">
+          <div class="lapp"><span class="ico" style="background:linear-gradient(160deg,#1f6f3f,#0f3d22)"><svg viewBox="0 0 24 24" fill="none"><path d="M4 18 9.2 7.2a3.1 3.1 0 0 1 5.6 0L20 18" stroke="#8ff0b0" stroke-width="2" stroke-linecap="round"/><circle cx="8.3" cy="14" r="1.4" fill="#8ff0b0"/><circle cx="15.7" cy="14" r="1.4" fill="#8ff0b0"/></svg></span><span class="lbl">Android Auto</span></div>
+          <div class="lapp"><span class="ico" style="background:linear-gradient(160deg,#2a2f38,#12151b)"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="4" stroke="#dfe6f0" stroke-width="1.8"/><path d="M8.5 15c.7-2.6 2-3.9 3.5-3.9S14.8 12.4 15.5 15" stroke="#dfe6f0" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="lbl">CarPlay</span></div>
+          <div class="lapp"><span class="ico" style="background:linear-gradient(160deg,#ff5a7a,#c81e49)"><svg viewBox="0 0 24 24" fill="none"><path d="M9 18V6l10-2v12" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="#fff"/><circle cx="16.5" cy="16" r="2.5" fill="#fff"/></svg></span><span class="lbl">Music Mod</span></div>
+          <div class="lapp"><span class="ico" style="background:linear-gradient(160deg,#7a3bd6,#3a1a86)"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="#fff" stroke-width="1.8"/><path d="M12 3.5c3 2 4 5 3 8s-4 4.5-7 4" stroke="#ffd36b" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="lbl">Firefox Focus</span></div>
+          <div class="lapp"><span class="ico" style="background:linear-gradient(160deg,#2f7dff,#1550c0)"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z" fill="#fff"/><circle cx="12" cy="10" r="2.4" fill="#2f7dff"/></svg></span><span class="lbl">Maps</span></div>
+          <div class="lapp"><span class="ico" style="background:linear-gradient(160deg,#3b82f6,#1b50b0)"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v9m0 0l-3.4-3.4M12 13l3.4-3.4" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18h14" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="lbl">Install APK</span></div>
+          <div class="lapp"><span class="ico" style="background:linear-gradient(160deg,#5b6472,#2a313c)"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="11" rx="2" stroke="#fff" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M7 9h4M7 12h7" stroke="#8fd0ff" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="lbl">Screenshot</span></div>
+          <div class="lapp"><span class="ico" style="background:linear-gradient(160deg,#111820,#05080c)"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2.5" stroke="#3ef0a0" stroke-width="1.6"/><path d="M7 9l3 3-3 3M12 15h5" stroke="#3ef0a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Shell</span></div>
+          <div class="lapp" data-go="settings"><span class="ico" style="background:linear-gradient(160deg,#6b7280,#363b44)"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke="#fff" stroke-width="1.8"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="lbl">Settings</span></div>
+        </div>
+      </div>
+
+      <!-- ===== MAPS ===== -->
+      <div class="screen" id="s-maps" hidden>
+        <div class="statusbar" style="z-index:4"><span class="sb-chip" style="color:var(--d-mode)">Navigation</span>
+          <span class="sb-r"><svg class="sb-ic" viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sb-chip soc" data-soc="64">64%</span><span class="sb-chip">8:39</span></span></div>
+        <div class="maps">
+          <div class="route"><svg viewBox="0 0 400 240" preserveAspectRatio="none" aria-hidden="true"><path d="M40 210 C 120 170 120 120 200 110 S 300 70 360 40" fill="none" stroke="var(--d-mode)" stroke-width="7" stroke-linecap="round" style="filter:drop-shadow(0 0 6px var(--d-glow))"/></svg></div>
+          <div class="mcard"><div class="big">Indiranagar → Koramangala</div><div class="sub">6.2 km · fastest route</div><div class="eta">14 min · arrive 8:53</div></div>
+        </div>
+      </div>
+
+      <!-- ===== CHARGE (detailed) ===== -->
+      <div class="screen" id="s-charge" hidden>
+        <div class="statusbar"><span class="sb-chip" style="color:var(--d-acc)">Charging · Portable 5A</span>
+          <span class="sb-r"><svg class="sb-ic" viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sb-chip">8:39</span></span></div>
+        <div class="charge">
+          <div class="cleft">
+            <div class="cdial">
+              <svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="94" fill="none" stroke="var(--d-line)" stroke-width="12"/><circle cx="110" cy="110" r="94" fill="none" stroke="var(--d-acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="590" stroke-dashoffset="384" transform="rotate(-90 110 110)"/></svg>
+              <div class="ctr"><div class="pc soc" data-soc="35">35%</div><div class="st">⚡ Charging</div></div>
+            </div>
+            <div class="ctag"><span>Target 100%</span><span>Smart charge on</span></div>
+          </div>
+          <div class="cgrid">
+            <div class="cx"><div class="k">Charge rate</div><div class="v acc">573 <small>W</small></div></div>
+            <div class="cx"><div class="k">Pack voltage</div><div class="v">58.4 <small>V</small></div></div>
+            <div class="cx"><div class="k">Current</div><div class="v">9.8 <small>A</small></div></div>
+            <div class="cx"><div class="k">Battery temp</div><div class="v good">29<small>°C</small></div></div>
+            <div class="cx"><div class="k">Energy added</div><div class="v">1.24 <small>kWh</small></div></div>
+            <div class="cx"><div class="k">Added range</div><div class="v mode">+18 <small>km</small></div></div>
+            <div class="cx"><div class="k">To 80%</div><div class="v">1 h 54 m</div></div>
+            <div class="cx"><div class="k">To 100%</div><div class="v">4 h 04 m</div></div>
+            <div class="cx"><div class="k">80% by</div><div class="v acc">10:33 PM</div></div>
+            <div class="cx"><div class="k">100% by</div><div class="v acc">12:43 AM</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SETTINGS (mirrors S1Mods v1.6) ===== -->
+      <div class="screen" id="s-settings" hidden>
+        <div class="statusbar"><span class="sb-chip">Settings · S1Mods 1.6</span>
+          <span class="sb-r"><svg class="sb-ic" viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sb-chip soc" data-soc="64">64%</span><span class="sb-chip">8:39</span></span></div>
+        <div class="settings">
+          <div class="setrail" id="setrail">
+            <button class="setcat" data-pane="connect" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Connection</button>
+            <button class="setcat" data-pane="system" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> System &amp; Vehicle</button>
+            <button class="setcat" data-pane="display" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Display &amp; Theme</button>
+            <button class="setcat" data-pane="tools" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><path d="M14 7a3 3 0 0 0 4 4l-8 8-4-4 8-8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> Tools</button>
+            <button class="setcat" data-pane="mods" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg> Apps &amp; Mods</button>
+            <button class="setcat" data-pane="diag" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M7 9l3 3-3 3M12 15h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Diagnostics &amp; Shell</button>
+            <button class="setcat" data-pane="about" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> About</button>
+          </div>
+
+          <div class="setpane" data-pane="connect">
+            <h4>Connection</h4><div class="psub">1-tap setup over Wi-Fi hotspot — no PC needed</div>
+            <div class="setrow"><span class="k">Vehicle</span><span class="v good">Connected · fe80::…1842</span></div>
+            <div class="setrow"><span class="k">Wi-Fi · Pixel-Hotspot</span><span class="sw" aria-pressed="true" role="switch"></span></div>
+            <div class="setrow"><span class="k">Bluetooth</span><span class="sw" aria-pressed="true" role="switch"></span></div>
+            <div class="setrow"><span class="k">Diagnostics port 50005</span><span class="v good">Online</span></div>
+            <div class="setrow"><span class="k">Auto Scan (IPv6 + hotspot)</span><span class="chipbtn">Scan</span></div>
+            <div class="setrow"><span class="k">Manual connect (IP / MAC)</span><span class="chipbtn">Enter</span></div>
+            <div class="setrow"><span class="k">1-Click Automated Setup</span><span class="chipbtn">Install Mod</span></div>
+          </div>
+          <div class="setpane" data-pane="system" hidden>
+            <h4>System &amp; Vehicle</h4><div class="psub">Device info · Toolbox</div>
+            <div class="setrow"><span class="k">Model</span><span class="v">Ola S1 Pro · Gen 2</span></div>
+            <div class="setrow"><span class="k">MoveOS Build</span><span class="v acc">5.1.0</span></div>
+            <div class="setrow"><span class="k">Android Version</span><span class="v">10 · QKQ1.191008</span></div>
+            <div class="setrow"><span class="k">Root UID</span><span class="v">0</span></div>
+            <div class="setrow"><span class="k">Scooter Mode</span><span class="v good">serv</span></div>
+            <div class="setrow"><span class="k">VIN</span><span class="v">••••••••1842</span></div>
+          </div>
+          <div class="setpane" data-pane="display" hidden>
+            <h4>Display &amp; Theme</h4><div class="psub">Long-press the Home screen to change theme too</div>
+            <div class="themechips" id="settings-themechips">
+              <button class="tchip" data-skin="obsidian" aria-pressed="true"><span class="d sw-obsidian"></span>Obsidian</button>
+              <button class="tchip" data-skin="ember" aria-pressed="false"><span class="d sw-ember"></span>Ember</button>
+              <button class="tchip" data-skin="solar" aria-pressed="false"><span class="d sw-solar"></span>Solar</button>
+            </div>
+            <div class="setrow"><span class="k">Adaptive brightness</span><span class="sw" aria-pressed="true" role="switch"></span></div>
+            <div class="setrow"><span class="k">Auto dark at dusk</span><span class="sw" aria-pressed="true" role="switch"></span></div>
+            <div class="setrow"><span class="k">Turn-signal sound</span><span class="sw" aria-pressed="false" role="switch"></span></div>
+            <div class="setrow"><span class="k">Volume</span><span class="v">87%</span></div>
+          </div>
+          <div class="setpane" data-pane="tools" hidden>
+            <h4>Tools</h4><div class="psub">Toolbox controls &amp; MoveOS shortcuts</div>
+            <div class="setrow"><span class="k">Return to Dashboard Home</span><span class="chipbtn">Open</span></div>
+            <div class="setrow"><span class="k">Capture display screenshot</span><span class="chipbtn">Capture</span></div>
+            <div class="setrow"><span class="k">Wi-Fi · Bluetooth · Apps</span><span class="chipbtn">Open</span></div>
+            <div class="setrow"><span class="k">Display · Sound · Date/Time</span><span class="chipbtn">Open</span></div>
+            <div class="setrow"><span class="k">MoveOS Settings</span><span class="chipbtn">Open</span></div>
+          </div>
+          <div class="setpane" data-pane="mods" hidden>
+            <h4>Apps &amp; Mods</h4><div class="psub">Bundled &amp; online catalog · install / uninstall</div>
+            <div class="setrow"><span class="k">SmartBall · overlay nav</span><span class="sw" aria-pressed="true" role="switch"></span></div>
+            <div class="setrow"><span class="k">Music Mod</span><span class="sw" aria-pressed="true" role="switch"></span></div>
+            <div class="setrow"><span class="k">Android Auto</span><span class="sw" aria-pressed="true" role="switch"></span></div>
+            <div class="setrow"><span class="k">OpenPlay · CarPlay (18.2 MB)</span><span class="sw" aria-pressed="false" role="switch"></span></div>
+            <div class="setrow"><span class="k">Firefox Focus · High RAM</span><span class="sw" aria-pressed="false" role="switch"></span></div>
+            <div class="setrow"><span class="k">Custom APK sideload</span><span class="chipbtn">Pick file</span></div>
+          </div>
+          <div class="setpane" data-pane="diag" hidden>
+            <h4>Diagnostics &amp; Shell</h4><div class="psub">Root console · uid 0 over gRPC 50005</div>
+            <div class="setrow"><span class="k">Live RAM free</span><span class="v good">212 MB</span></div>
+            <div class="setrow"><span class="k">Wireless ADB · 5555</span><span class="sw" aria-pressed="true" role="switch"></span></div>
+            <div class="presetgrid">
+              <span class="preset"><b>$</b> id -u</span><span class="preset"><b>$</b> getprop ro.product.model</span>
+              <span class="preset"><b>$</b> ...scootermode</span><span class="preset"><b>$</b> cat /proc/meminfo</span>
+              <span class="preset"><b>$</b> df -h /data</span><span class="preset"><b>$</b> dumpsys battery</span>
+            </div>
+            <div class="riskbar"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Root shell runs as uid 0 — I understand and accept the risk</div>
+          </div>
+          <div class="setpane" data-pane="about" hidden>
+            <h4>About</h4><div class="psub">S1Mods v1.6 · by Anand (@asjohn720)</div>
+            <div class="setrow"><span class="k">App version</span><span class="v">1.6</span></div>
+            <div class="setrow"><span class="k">License</span><span class="v">GPLv3 · unofficial</span></div>
+            <div class="setrow"><span class="k">Check for updates</span><span class="chipbtn">Check</span></div>
+            <div class="socials"><a>GitHub</a><a>X</a><a>Instagram</a></div>
+            <div class="psub" style="margin-top:1.2cqh">Not affiliated with Ola Electric. "Ola" &amp; "MoveOS" are trademarks of their owner; used descriptively.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== LOCK (detailed, no pulldown) ===== -->
+      <div class="screen" id="s-lock" hidden>
+        <div class="lock">
+          <div>
+            <div class="clk">8:39</div>
+            <div class="dt">Sunday · 29 Nov 2026</div>
+            <div class="greet">Good evening, Avnish</div>
+            <div class="cst"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg> <span class="soc" data-soc="17">17%</span> · Charging · 573 W · full by 12:43 AM</div>
+            <div class="linfo">
+              <div class="li"><div class="k">Range</div><div class="v">142 <small>km</small></div></div>
+              <div class="li"><div class="k">Battery</div><div class="v"><span class="soc" data-soc="17">17%</span> · Charging</div></div>
+            </div>
+            <div class="notif"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 19a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8"/></svg> 2 notifications · MoveOS update ready</div>
+          </div>
+          <div class="padwrap">
+            <div class="pl">Enter passcode</div>
+            <div class="pad">
+              <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+              <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button style="opacity:.5">✕</button><button>0</button><button>↵</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-toast" id="app-toast"></div>
+    </div><!-- /cluster -->
+  </section>
+
+  <div class="notes">
+    <article class="note"><h3><span class="n">1</span>Calmer Home</h3><p>Shorter, even tiles grouped around the dial. The <b>Power</b> meter now eases smoothly (regen left/green, discharge right/ember) and the battery is colourful only across the <b>usable</b> charge, grey behind it.</p></article>
+    <article class="note"><h3><span class="n">2</span>Change theme anywhere</h3><p><b>Long-press the Home screen</b> to pop the theme picker, or switch it in <b>Settings → Display &amp; Theme</b>. Obsidian, Ember, Solar — every screen re-skins live.</p></article>
+    <article class="note"><h3><span class="n">3</span>Fuller Charging &amp; Lock</h3><p>Charging now shows rate, voltage, current, temp, energy added, cycles and health. The Lock screen adds range-at-full, odometer, last ride and notifications — and its <b>pull-down is disabled</b>.</p></article>
+    <article class="note"><h3><span class="n">4</span>Real S1Mods features</h3><p>Settings mirrors <b>S1Mods v1.6</b> exactly — Connection (auto-scan / manual / 1-click), System info, Tools shortcuts, Apps &amp; Mods (incl. OpenPlay, Firefox Focus), and the Diagnostics shell with its real presets. The tool itself is unchanged; this is only its theme.</p></article>
+  </div>
+
+  <p class="foot">Interactive concept — long-press Home for themes, tap the dial to ride, pull the top handle for Control Center, open Settings. This is a <b>visual theme</b> over S1Mods v1.6; it doesn't alter the tool. Values (power, temps, RAM, range) are illustrative placeholders a shipping build reads from the diagnostics channel. Not affiliated with Ola Electric; "Android Auto", "CarPlay", "Firefox", "Ather", "Mahindra" are their owners' marks, referenced descriptively.</p>
+</div>
+
+<script>
+(function(){
+  var cluster=document.getElementById('cluster');
+  var MODE_COLOR={eco:'#2fd98a',normal:'#3b82f6',sport:'#ff4d4d',hyper:'#a855f7'};
+  var MODE_WH={eco:21,normal:28,sport:38,hyper:49};
+  var MODE_LABEL={eco:'ECO',normal:'NORMAL',sport:'SPORT',hyper:'HYPER'};
+  var USABLE_WH=4000, SOC=0.64, mode='normal';
+  var rm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  /* ===== Pulse data layer — design unchanged; only the data SOURCE is new =====
+     Every live value is read from window.VehicleData and painted into the user's
+     own DOM. Phase 2: the OpenDash engine calls OpenDashBridge.update({...}) with
+     real telemetry; Phase 1: the simulator at the bottom calls it instead.
+     Field names follow docs/opendash-data-contract.md.
+     Power sign follows the Pulse design: negative = discharge, positive = regen. */
+  var V=window.VehicleData={speed:0,gearState:'PARK',revDir:'back',mode:'normal',soc:64,powerKw:-2.3,rangeNow:91,odometer:'9 641',tripA:'32 km',tripDist:'14.2',tripTime:'31 min',tripAvg:'27 km/h',leftInd:false,rightInd:false};
+  var BR=window.OpenDashBridge={live:false,update:function(p){if(p){for(var k in p)V[k]=p[k];}BR.live=true;render();}};
+  function $id(i){return document.getElementById(i);}
+  function renderDial(){var g=$id('dial-gear'),st=$id('dial-state'),arc=$id('dialarc'),hint=$id('dial-hint'),hc=$id('home-mode-chip'),dl=$id('dial'),rev=V.gearState==='REVERSE';dl.classList.toggle('rback',rev&&V.revDir==='back');dl.classList.toggle('rfwd',rev&&V.revDir==='fwd');g.classList.toggle('spd',V.gearState!=='PARK');st.classList.toggle('sm',V.gearState==='CRUISE'||rev);if(V.gearState==='PARK'){g.textContent='P';st.textContent='PARKED';hint.textContent='Side-stand up to ride';arc.setAttribute('stroke-dashoffset','150');if(hc)hc.textContent=MODE_LABEL[V.mode]+' \u00b7 Ready';return;}g.innerHTML=Math.round(V.speed)+'<u>KM/H</u>';arc.setAttribute('stroke-dashoffset',String(Math.max(40,300-V.speed*2)));if(V.gearState==='DRIVE'){st.textContent=MODE_LABEL[V.mode];hint.textContent='tap \u2192 Cruise';if(hc)hc.textContent=MODE_LABEL[V.mode]+' \u00b7 Riding';}else if(V.gearState==='CRUISE'){st.textContent='CRUISE ACTIVE';hint.textContent='tap \u2192 Reverse';if(hc)hc.textContent=MODE_LABEL[V.mode]+' \u00b7 Cruise';}else{st.textContent='REVERSE';hint.textContent='tap \u2192 Park';if(hc)hc.textContent='REVERSE';}}
+  function renderPower(){var pw=$id('pw'),pf=$id('pfill'),kw=V.powerKw,max=8,pct=Math.min(Math.abs(kw)/max,1)*50;if(kw<0){pf.style.left='50%';pf.style.right='auto';pf.style.background='var(--d-dis)';pw.style.color='var(--d-dis)';pw.textContent='\u2212'+Math.abs(kw).toFixed(1);}else{pf.style.right='50%';pf.style.left='auto';pf.style.background='var(--d-regen)';pw.style.color='var(--d-regen)';pw.textContent='+'+kw.toFixed(1);}pf.style.width=pct+'%';}
+  function setTx(i,x){var e=$id(i);if(e!=null)e.textContent=x;}
+  function renderData(){[].slice.call(document.querySelectorAll('#s-home .soc')).forEach(function(el){el.textContent=V.soc+'%';el.style.color=socColor(V.soc);});var bf=document.querySelector('#s-home .batt .fill');if(bf)bf.style.width=V.soc+'%';setTx('pulse-range',V.rangeNow);setTx('pulse-odo',V.odometer);setTx('pulse-tripA',V.tripA);setTx('pulse-tripDist',V.tripDist);setTx('pulse-tripTime',V.tripTime);setTx('pulse-tripAvg',V.tripAvg);var tl=$id('tt-left'),tr=$id('tt-right');if(tl)tl.classList.toggle('on',V.leftInd);if(tr)tr.classList.toggle('on',V.rightInd);}
+  function render(){renderDial();renderPower();renderData();}
+  window.PulseRender=render;
+
+  // screens
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var screens={home:'s-home',modes:'s-modes',apps:'s-apps',maps:'s-maps',charge:'s-charge',settings:'s-settings',lock:'s-lock'};
+  function show(name){
+    if(!screens[name])name='home';
+    tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.screen===name);});
+    Object.keys(screens).forEach(function(k){document.getElementById(screens[k]).hidden=(k!==name);});
+    closeCC();closeTheme();
+    cluster.classList.toggle('no-cc',name==='lock'); // lock screen: no pulldown
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.screen);});});
+
+  // skins (shared across top pills, settings chips, theme sheet)
+  var skinPills=[].slice.call(document.querySelectorAll('#skins .pill-btn'));
+  var themeOpts=[].slice.call(document.querySelectorAll('#ts-opts .ts-opt'));
+  var setChips=[].slice.call(document.querySelectorAll('#settings-themechips .tchip'));
+  function selectSkin(s){
+    cluster.dataset.skin=s;
+    skinPills.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.skin===s);});
+    themeOpts.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.skin===s);});
+    setChips.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.skin===s);});
+  }
+  skinPills.concat(themeOpts,setChips).forEach(function(b){b.addEventListener('click',function(){selectSkin(b.dataset.skin);if(b.classList.contains('ts-opt'))closeTheme();});});
+
+  // mode
+  var modePills=[].slice.call(document.querySelectorAll('#modepills .pill-btn'));
+  var modeRows=[].slice.call(document.querySelectorAll('#modelist .mode'));
+  function applyMode(m){
+    mode=m;V.mode=m;cluster.style.setProperty('--d-mode',MODE_COLOR[m]);cluster.dataset.mode=m;
+    modePills.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.mode===m);});
+    modeRows.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.mode===m);});
+    var energy=USABLE_WH*(V.soc/100);
+    document.getElementById('exp-mode').textContent=m.charAt(0).toUpperCase()+m.slice(1);
+    document.getElementById('exp-km').textContent=Math.round(energy/MODE_WH[m]);
+    modeRows.forEach(function(el){el.querySelector('[data-km]').textContent=Math.round(energy/(+el.dataset.wh));});
+    if(window.PulseRender)PulseRender();
+  }
+  modePills.forEach(function(b){b.addEventListener('click',function(){applyMode(b.dataset.mode);});});
+  modeRows.forEach(function(b){b.addEventListener('click',function(){applyMode(b.dataset.mode);});});
+
+  // control center
+  var grab=document.getElementById('grab'),scrim=document.getElementById('cc-scrim');
+  function closeCC(){cluster.classList.remove('cc-open');}
+  grab.addEventListener('click',function(){cluster.classList.toggle('cc-open');});
+  scrim.addEventListener('click',closeCC);
+  document.getElementById('cc-close').addEventListener('click',closeCC);
+  [].slice.call(document.querySelectorAll('.toggle')).forEach(function(t){t.addEventListener('click',function(){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true');});});
+  document.getElementById('t-dark').addEventListener('click',function(){selectSkin(cluster.dataset.skin==='solar'?'obsidian':'solar');});
+  [].slice.call(document.querySelectorAll('.seg')).forEach(function(seg){var b=[].slice.call(seg.querySelectorAll('button'));b.forEach(function(x){x.addEventListener('click',function(){b.forEach(function(y){y.setAttribute('aria-pressed',y===x);});});});});
+  [].slice.call(document.querySelectorAll('.srow input')).forEach(function(inp){var o=inp.parentNode.querySelector('output');inp.addEventListener('input',function(){o.textContent=inp.value+'%';});});
+
+  // theme sheet
+  var sheet=document.getElementById('themesheet');
+  function openTheme(){cluster.classList.add('theme-open');}
+  function closeTheme(){cluster.classList.remove('theme-open');}
+  sheet.addEventListener('click',function(e){if(e.target===sheet)closeTheme();});
+
+  // settings panes + switches
+  var cats=[].slice.call(document.querySelectorAll('#setrail .setcat'));
+  var panes=[].slice.call(document.querySelectorAll('.setpane'));
+  cats.forEach(function(c){c.addEventListener('click',function(){cats.forEach(function(x){x.setAttribute('aria-pressed',x===c);});panes.forEach(function(p){p.hidden=(p.dataset.pane!==c.dataset.pane);});});});
+  [].slice.call(document.querySelectorAll('.sw')).forEach(function(s){s.addEventListener('click',function(){s.setAttribute('aria-pressed',s.getAttribute('aria-pressed')!=='true');});});
+
+  // trunk
+  var trunkbtn=document.getElementById('trunkbtn'),trunkLabel=document.getElementById('trunk-label'),toast=document.getElementById('trunk-toast'),toastTimer=null;
+  trunkbtn.addEventListener('click',function(){
+    var open=cluster.classList.toggle('trunk-open');
+    trunkbtn.setAttribute('aria-pressed',open);
+    trunkLabel.textContent=open?'Trunk Opened':'Open Trunk';
+    if(open){toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove('show');},3000);}
+    else{toast.classList.remove('show');clearTimeout(toastTimer);}
+  });
+
+  // go targets
+  [].slice.call(document.querySelectorAll('[data-go]')).forEach(function(el){el.addEventListener('click',function(ev){ev.stopPropagation();var g=el.dataset.go;show(g==='aa'?'apps':g);});});
+
+  // swipe nav: left advances Home → Apps → Ride Modes → Settings → Charging; right opens Maps
+  var SEQ=['home','apps','modes','settings','charge'];
+  function attachSwipe(id){
+    var el=document.getElementById(id),sx=null,sy=null,moved=false,lp=null;
+    el.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;moved=false;if(id==='s-home'){lp=setTimeout(function(){if(!moved){openTheme();sx=null;}},520);}});
+    el.addEventListener('pointermove',function(e){if(sx!==null&&(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8)){moved=true;clearTimeout(lp);}});
+    el.addEventListener('pointerup',function(e){
+      clearTimeout(lp);if(sx===null)return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+      if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy))return;
+      var name=id.replace('s-','');
+      if(name==='maps'){show('home');return;}
+      if(dx>0){show('maps');}
+      else{var i=SEQ.indexOf(name);if(i>=0&&i<SEQ.length-1)show(SEQ[i+1]);}
+    });
+    el.addEventListener('pointercancel',function(){clearTimeout(lp);sx=null;});
+  }
+  ['s-home','s-apps','s-modes','s-settings','s-charge','s-maps'].forEach(attachSwipe);
+
+  // tell-tales: turn indicators + one headlight icon (off / low / high)
+  var ttLeft=document.getElementById('tt-left'),ttRight=document.getElementById('tt-right'),ttHl=document.getElementById('tt-hl'),hlIco=document.getElementById('hl-ico');
+  if(ttLeft)ttLeft.addEventListener('click',function(){V.leftInd=!V.leftInd;render();});
+  if(ttRight)ttRight.addEventListener('click',function(){V.rightInd=!V.rightInd;render();});
+  var HL_LOW='<path d="M3 8h6a5 5 0 0 1 0 8H3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 9l4-1M13 12h4M13 15l4 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+  var HL_HIGH='<path d="M3 8h6a5 5 0 0 1 0 8H3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 9h5M13 12h5M13 15h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+  var hlState=1; // 0 off · 1 low · 2 high
+  function paintHl(){ttHl.classList.remove('low','high');if(hlState===0){ttHl.style.opacity='.4';hlIco.innerHTML=HL_LOW;}else{ttHl.style.opacity='1';ttHl.classList.add(hlState===2?'high':'low');hlIco.innerHTML=hlState===2?HL_HIGH:HL_LOW;}}
+  if(ttHl){paintHl();ttHl.addEventListener('click',function(){hlState=(hlState+1)%3;paintHl();});}
+
+  // dial tap cycles Park -> Drive -> Cruise -> Reverse (interaction preserved; speed now comes from data)
+  var GEARS=['PARK','DRIVE','CRUISE','REVERSE'];
+  var dial=document.getElementById('dial');
+  dial.addEventListener('click',function(){var i=GEARS.indexOf(V.gearState);V.gearState=GEARS[(i+1)%4];if(V.gearState==='REVERSE')V.revDir='back';render();});
+  setInterval(function(){if(V.gearState==='REVERSE'){V.revDir=(V.revDir==='back')?'fwd':'back';render();}},2600);
+
+  // ===== Phase-1 simulator: feeds VehicleData until real data arrives (BR.live) =====
+  var simT=0,pseq=[-2.3,-4.1,-1.2,2.5,1.4,-3.0,-5.2,2.1],psi=0,ptarget=-2.3;
+  setInterval(function(){psi=(psi+1)%pseq.length;},1600);
+  function simStep(){
+    if(!BR.live){
+      if(V.gearState==='PARK'){V.speed=0;ptarget=0;}
+      else{
+        var base=V.gearState==='CRUISE'?55:(V.gearState==='REVERSE'?6:42);
+        var amp=V.gearState==='CRUISE'?1.4:(V.gearState==='REVERSE'?1:6);
+        simT+=0.08;
+        V.speed=Math.max(0,base+Math.sin(simT)*amp+Math.sin(simT*0.4)*amp*0.6);
+        ptarget=pseq[psi];
+        if(V.speed>5&&Math.random()<0.004)V.soc=Math.max(0,V.soc-1);
+      }
+      V.powerKw+=(ptarget-V.powerKw)*0.08;
+      V.rangeNow=Math.round(USABLE_WH*(V.soc/100)/MODE_WH[V.mode]);
+      render();
+    }
+    if(!rm&&!BR.live)requestAnimationFrame(simStep);
+  }
+  simStep();
+
+  // battery % colour follows the level, everywhere it appears
+  function socColor(p){var s=[[0,255,61,61],[34,255,159,26],[55,255,225,77],[78,122,226,122],[100,47,217,138]];if(p>=100)return 'rgb(47,217,138)';if(p<=0)return 'rgb(255,61,61)';for(var i=1;i<s.length;i++){if(p<=s[i][0]){var a=s[i-1],b=s[i],t=(p-a[0])/(b[0]-a[0]);return 'rgb('+Math.round(a[1]+(b[1]-a[1])*t)+','+Math.round(a[2]+(b[2]-a[2])*t)+','+Math.round(a[3]+(b[3]-a[3])*t)+')';}}return 'rgb(47,217,138)';}
+  [].slice.call(document.querySelectorAll('.soc')).forEach(function(el){el.style.color=socColor(+el.dataset.soc);});
+
+  // app launches: AA opens the installed Android Auto head-unit app; CarPlay opens OpenPlay (or installed projection app)
+  var appToast=document.getElementById('app-toast'),flashT=null;
+  function flash(txt){appToast.textContent=txt;appToast.classList.add('show');clearTimeout(flashT);flashT=setTimeout(function(){appToast.classList.remove('show');},1600);}
+  [].slice.call(document.querySelectorAll('[data-launch]')).forEach(function(el){el.addEventListener('click',function(ev){ev.stopPropagation();flash(el.dataset.launch==='aa'?'Opening Android Auto…':'Opening OpenPlay · CarPlay…');});});
+  [].slice.call(document.querySelectorAll('.lapp')).forEach(function(el){if(el.dataset.go)return;el.addEventListener('click',function(){var l=el.querySelector('.lbl');flash('Opening '+(l?l.textContent:'app')+'…');});});
+  [].slice.call(document.querySelectorAll('.chipbtn')).forEach(function(b){b.addEventListener('click',function(){flash(b.textContent+' ✓');});});
+
+  applyMode('normal');
+})();
+</script>
+
+<script id="pulse-app-nav">
+/* On-device screen nav: the showcase tab bar is hidden, so swipe left/right
+   across the cluster to move between the 7 screens (drives the same tab
+   buttons the design already uses). Vertical gestures are left alone so the
+   pull-down Control Center keeps working. */
+(function(){
+  function tabs(){return [].slice.call(document.querySelectorAll('.screen-tabs .tab'));}
+  function cur(t){for(var i=0;i<t.length;i++){if(t[i].getAttribute('aria-selected')==='true')return i;}return 0;}
+  function go(d){var t=tabs();if(!t.length)return;var n=cur(t)+d;if(n<0||n>=t.length)return;t[n].click();}
+  var el=document.getElementById('cluster')||document.body,x0=null,y0=null;
+  el.addEventListener('touchstart',function(e){var c=e.changedTouches[0];x0=c.clientX;y0=c.clientY;},{passive:true});
+  el.addEventListener('touchend',function(e){
+    if(x0===null)return;var c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;
+    if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4)go(dx<0?1:-1);
+    x0=y0=null;
+  },{passive:true});
+})();
+</script>
+
+</body></html>

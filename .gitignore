@@ -1,0 +1,26 @@
+# Build outputs
+android-app/app/build/
+android-app/build/
+android-app/.gradle/
+build/
+.gradle/
+
+# Local machine config (SDK path, etc.)
+android-app/local.properties
+local.properties
+
+# Secrets — never commit (OTA token lives here, loaded at build time)
+ota.properties
+*.keystore
+*.jks
+*.p12
+*.pem
+
+# Built APKs — distributed via GitHub Releases (the OTA source), not committed
+dist/*.apk
+
+# OS / editor junk
+.DS_Store
+*.swp
+.idea/
+*.iml

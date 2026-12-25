@@ -1,0 +1,1250 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pulse HMI</title>
+<meta name="claude:search" content="Pulse HMI is a dark, animated electric-scooter instrument-cluster dashboard shown on a simulated 7-inch landscape screen. Switch themes (Obsidian, Ember, Solar) and ride modes, tap the dial to simulate riding, pull down a Control Center, and browse Home, Ride Modes, Apps, Maps, Charging, Settings and Lock. Looks like a premium automotive digital gauge cluster; a custom scooter HMI theme.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A 2027-level theme for the Ola S1 / S1Mods — mode-aware colour, smooth power meter, pull-down control center, and a settings panel mirroring S1Mods v1.6.">
+<link rel="stylesheet" href="fonts.css"><!-- fonts bundled locally (no internet needed) -->
+<style>
+  /* Layout concept: a dark studio stage presenting one landscape 7" cluster as hero,
+     with screen tabs, a 3-theme skin switcher, mode-aware accent, a pull-down control center,
+     and a settings panel that mirrors the real S1Mods v1.6 tool. */
+  :root{
+    --bg:#f3f4f8; --panel:#ffffff; --panel-2:#f7f8fc; --line:#e2e5ee;
+    --ink:#121622; --ink-2:#4a5468; --ink-3:#8b94a7; --accent:#1266ff;
+    --shadow:0 1px 2px rgba(16,22,40,.06),0 12px 34px rgba(16,22,40,.10);
+    --radius:18px;
+    --sans:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --display:"Space Grotesk",var(--sans);
+    --mono:"Chakra Petch","Space Grotesk",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#070a12; --panel:#101624; --panel-2:#0c1120; --line:#1e2740;
+    --ink:#eaf0ff; --ink-2:#a3aec8; --ink-3:#6b768f; --accent:#4b8bff;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 48px rgba(0,0,0,.5); color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#070a12; --panel:#101624; --panel-2:#0c1120; --line:#1e2740;
+    --ink:#eaf0ff; --ink-2:#a3aec8; --ink-3:#6b768f; --accent:#4b8bff;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 48px rgba(0,0,0,.5); color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:1120px;margin:0 auto;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+    padding-block:clamp(22px,5vw,46px)}
+  h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.02em}
+
+  .mast{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:13px}
+  .mark{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;background:linear-gradient(145deg,#1266ff,#22e0d6);box-shadow:0 6px 18px rgba(18,102,255,.4)}
+  .mark svg{width:24px;height:24px}
+  .brand h1{font-size:clamp(23px,4.4vw,32px);line-height:1}
+  .brand p{margin:3px 0 0;font-size:12.5px;color:var(--ink-3);letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+  .lede{max-width:46ch;font-size:14.5px;color:var(--ink-2)}
+  .lede b{color:var(--ink);font-weight:600}
+
+  .controls{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center;margin:2px 0 18px}
+  .cgroup{display:flex;align-items:center;gap:9px}
+  .ctl-label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  .pills{display:inline-flex;gap:6px;background:var(--panel-2);border:1px solid var(--line);padding:5px;border-radius:13px}
+  .pill-btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:600;font-size:13px;color:var(--ink-2);padding:7px 12px;border-radius:9px;display:flex;align-items:center;gap:7px;transition:.18s}
+  .pill-btn .dot{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .pill-btn[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+  .dot-obsidian{background:#22e0d6}.dot-ember{background:#ff6a2b}.dot-solar{background:#0a84ff}
+  .dot-nebula{background:#b07cff}.dot-jade{background:#2fe0a0}
+  .dot-eco{background:#2fd98a}.dot-normal{background:#3b82f6}.dot-sport{background:#ff4d4d}.dot-hyper{background:#a855f7}
+
+  .device-shell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:clamp(14px,2.4vw,24px);box-shadow:var(--shadow)}
+  .screen-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .tab{appearance:none;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);padding:7px 13px;border-radius:999px;transition:.16s}
+  .tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+  .cluster{position:relative;width:100%;aspect-ratio:5/3;border-radius:16px;overflow:hidden;font-family:var(--mono);color:var(--d-ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+    background:var(--d-bg);box-shadow:inset 0 0 0 1px var(--d-line),inset 0 2px 40px rgba(0,0,0,.35);container-type:size;isolation:isolate;
+    --d-bg:radial-gradient(120% 90% at 50% -10%,#101b2b 0%,#070b12 55%,#04060b 100%);--d-solid:#0a111c;
+    --d-surf:rgba(255,255,255,.045);--d-surf-2:rgba(255,255,255,.08);--d-empty:rgba(255,255,255,.14);--d-line:rgba(255,255,255,.1);
+    --d-ink:#eaf4ff;--d-ink-2:#9fb0c8;--d-ink-3:#5f6f88;
+    --d-acc:#22e0d6;--d-glow:rgba(34,224,214,.5);
+    --d-good:#34e29b;--d-warn:#ffb020;--d-crit:#ff5368;--d-dis:#ff6a2b;--d-regen:#2fd98a;
+    --d-mode:#3b82f6}
+  .cluster[data-skin="ember"]{
+    --d-bg:radial-gradient(120% 90% at 50% -10%,#241209 0%,#120a06 55%,#0a0604 100%);--d-solid:#160d07;
+    --d-surf:rgba(255,255,255,.05);--d-surf-2:rgba(255,120,40,.12);--d-empty:rgba(255,200,170,.16);--d-line:rgba(255,160,110,.14);
+    --d-ink:#fff2e8;--d-ink-2:#d6b399;--d-ink-3:#8c7156;--d-acc:#ff6a2b;--d-glow:rgba(255,106,43,.45);
+    --d-good:#8fe36b;--d-warn:#ffc24a;--d-crit:#ff4d5e}
+  .cluster[data-skin="solar"]{
+    --d-bg:linear-gradient(180deg,#eef2f8 0%,#e3e9f3 100%);--d-solid:#f4f7fc;
+    --d-surf:rgba(10,30,60,.05);--d-surf-2:rgba(10,30,60,.1);--d-empty:rgba(10,30,60,.16);--d-line:rgba(10,30,60,.14);
+    --d-ink:#0b1424;--d-ink-2:#425067;--d-ink-3:#8793a8;--d-acc:#0a6bff;--d-glow:rgba(10,107,255,.28);
+    --d-good:#0a9d5c;--d-warn:#c67e00;--d-crit:#e23048;--d-dis:#e2591f;--d-regen:#0a9d5c}
+  .cluster[data-skin="nebula"]{
+    --d-bg:radial-gradient(120% 90% at 50% -10%,#1e1033 0%,#120a22 55%,#08040f 100%);--d-solid:#140c24;
+    --d-surf:rgba(255,255,255,.05);--d-surf-2:rgba(180,120,255,.14);--d-empty:rgba(210,190,255,.16);--d-line:rgba(190,150,255,.16);
+    --d-ink:#f3ecff;--d-ink-2:#c3b2e0;--d-ink-3:#7d6aa0;--d-acc:#b07cff;--d-glow:rgba(176,124,255,.5);
+    --d-good:#5fe3b0;--d-warn:#ffc24a;--d-crit:#ff5d8a}
+  .cluster[data-skin="jade"]{
+    --d-bg:radial-gradient(120% 90% at 50% -10%,#06281d 0%,#05160f 55%,#030b08 100%);--d-solid:#07201a;
+    --d-surf:rgba(255,255,255,.05);--d-surf-2:rgba(60,255,180,.12);--d-empty:rgba(170,255,220,.16);--d-line:rgba(120,230,190,.16);
+    --d-ink:#e9fff6;--d-ink-2:#a2cdbd;--d-ink-3:#5f8578;--d-acc:#2fe0a0;--d-glow:rgba(47,224,160,.5);
+    --d-good:#44e8a6;--d-warn:#ffd24a;--d-crit:#ff5368}
+
+  .screen{position:absolute;inset:0;padding:calc(4.2 * 12.8px) calc(4.6 * 12.8px)}
+  .screen[hidden]{display:none!important}
+  .screen:not([hidden]){animation:scrIn .22s cubic-bezier(.22,.61,.36,1) both}
+  @keyframes scrIn{from{opacity:.4;transform:translateY(calc(1 * 7.68px))}to{opacity:1;transform:none}}
+  .modes,.setrail,.setpane,.launch{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth}
+  #dialarc{transition:stroke-dashoffset .25s linear}
+  .statusbar{position:absolute;top:calc(2.6 * 7.68px);left:calc(4.6 * 12.8px);right:calc(4.6 * 12.8px);display:flex;align-items:center;justify-content:space-between;font-size:calc(2.6 * 7.68px);color:var(--d-ink-2);font-weight:600;z-index:4}
+  .statusbar .sb-r{display:flex;align-items:center;gap:calc(1.8 * 12.8px)}
+  .sb-chip{display:inline-flex;align-items:center;gap:.5ch;color:var(--d-ink)}
+  .sb-ic{width:calc(2.8 * 7.68px);height:calc(2.8 * 7.68px);color:var(--d-ink-2);display:block}
+  .grab{position:absolute;top:0;left:50%;transform:translateX(-50%);width:calc(20 * 12.8px);height:calc(3.6 * 7.68px);display:grid;place-items:end center;padding-bottom:calc(.7 * 7.68px);cursor:pointer;z-index:7}
+  .grab::before{content:"";width:calc(11 * 12.8px);height:calc(.7 * 7.68px);border-radius:999px;background:var(--d-ink-3);opacity:.85}
+  .cluster.no-cc .grab{display:none}
+
+  .tile{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 56%),var(--d-surf);border:1px solid var(--d-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 12px rgba(0,0,0,.22);border-radius:calc(2.2 * 7.68px);padding:calc(1.1 * 7.68px) calc(1.5 * 12.8px);display:flex;flex-direction:column;justify-content:center}
+  .tile .k{font-size:calc(2 * 7.68px);color:var(--d-ink-3);letter-spacing:.09em;text-transform:uppercase;font-weight:600}
+
+  /* ---------- HOME ---------- */
+  .home-grid{position:absolute;inset:calc(8.2 * 7.68px) calc(4.6 * 12.8px) calc(3 * 7.68px);display:grid;grid-template-columns:.9fr 1.45fr .9fr;grid-template-rows:1fr auto;gap:calc(1.4 * 7.68px) calc(2.2 * 12.8px);align-items:center}
+  .stack{display:flex;flex-direction:column;gap:calc(1.3 * 7.68px)}
+  .home-grid .left{grid-column:1;grid-row:1}
+  .home-grid .dial{grid-column:2;grid-row:1}
+  .home-grid .right{grid-column:3;grid-row:1}
+  .home-grid .dock{grid-column:1 / -1;grid-row:2}
+
+  .dial{position:relative;display:grid;place-items:center;cursor:pointer;align-self:center}
+  .dial svg{width:100%;height:auto;max-height:calc(47 * 7.68px);filter:drop-shadow(0 0 16px var(--d-glow))}
+  .dial-core{position:absolute;text-align:center;line-height:1}
+  .dial-core .gear{font-size:calc(13.5 * 7.68px);font-weight:700;color:var(--d-ink);letter-spacing:-.04em;transition:opacity .3s}
+  .dial-core .gear.spd{font-size:calc(17 * 7.68px)}
+  .dial-core .gear.spd u{font-size:calc(3 * 7.68px);letter-spacing:.3em;display:block;text-decoration:none;color:var(--d-ink-2);margin-top:calc(-.2 * 7.68px)}
+  .dial-core .state{font-size:calc(2.8 * 7.68px);letter-spacing:.4em;color:var(--d-mode);font-weight:700;text-indent:.4em;margin-top:calc(.7 * 7.68px)}
+  .dial-core .state.sm{font-size:calc(2 * 7.68px);letter-spacing:.16em;text-indent:.16em}
+  .dial-hint{position:absolute;bottom:calc(.4 * 7.68px);font-size:calc(1.8 * 7.68px);color:var(--d-ink-3);font-weight:600;letter-spacing:.04em;text-align:center;width:100%}
+  .dial .darrow{position:absolute;left:50%;transform:translateX(-50%);color:var(--d-mode);opacity:0;pointer-events:none}
+  .dial .darrow svg{width:calc(8 * 7.68px);height:calc(8 * 7.68px);display:block;filter:drop-shadow(0 0 9px var(--d-glow))}
+  .dial .darrow.up{top:calc(5.5 * 7.68px)}.dial .darrow.down{bottom:calc(5.5 * 7.68px)}
+  .dial.rfwd .darrow.up{opacity:1;animation:bobup 1.6s ease-in-out infinite}
+  .dial.rback .darrow.down{opacity:1;animation:bobdown 1.6s ease-in-out infinite}
+  @keyframes bobup{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(calc(-.9 * 7.68px))}}
+  @keyframes bobdown{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(calc(.9 * 7.68px))}}
+  .telltales{position:absolute;top:calc(6.2 * 7.68px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:calc(3.4 * 12.8px);z-index:5}
+  .tt{width:calc(5.2 * 7.68px);height:calc(5.2 * 7.68px);color:var(--d-ink-3);cursor:pointer;display:block}
+  .tt svg{width:100%;height:100%;display:block}
+  .tt.turn.on{color:var(--d-good);animation:blink 1s steps(1) infinite}
+  .tt.hl.low{color:#2fd98a}.tt.hl.high{color:#4b8bff}
+  .dial-core .gear.stand{display:flex;align-items:center;justify-content:center}
+  .dial-core .gear.stand svg{width:calc(11.5 * 7.68px);height:calc(11.5 * 7.68px);color:var(--d-ink)}
+  .lapp .ico.ico-img{padding:0;overflow:hidden;background:#0e1116}
+  .lapp .ico.ico-img img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+  .tt.drl{color:#cfe3ff;display:none}
+  .tt.drl.on{display:block}
+  @keyframes blink{50%{opacity:.18}}
+
+  .power .pval{font-size:calc(4.2 * 7.68px);font-weight:700;line-height:1;margin-top:calc(.2 * 7.68px)}
+  .power .pval small{font-size:calc(2.2 * 7.68px);color:var(--d-ink-2);font-weight:600}
+  .power .pbar{position:relative;height:calc(1.5 * 7.68px);margin-top:calc(.8 * 7.68px);border-radius:999px;background:var(--d-empty);overflow:hidden}
+  .power .pbar .mid{position:absolute;left:50%;top:0;bottom:0;width:calc(.3 * 7.68px);background:var(--d-ink-3);transform:translateX(-50%);z-index:1}
+  .power .pbar i{position:absolute;top:0;bottom:0;border-radius:999px}
+  .power .plabels{display:flex;justify-content:space-between;font-size:calc(1.6 * 7.68px);color:var(--d-ink-3);font-weight:600;margin-top:calc(.4 * 7.68px);letter-spacing:.02em}
+
+  .rb .klabels{display:flex;justify-content:space-between;font-size:calc(1.9 * 7.68px);color:var(--d-ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  .rb .rbtop{display:flex;align-items:flex-end;justify-content:space-between;gap:calc(1 * 12.8px);margin-top:calc(.1 * 7.68px)}
+  .rb .rrange{font-size:calc(4.2 * 7.68px);font-weight:700;color:var(--d-ink);line-height:1}
+  .rb .rrange small{font-size:calc(2.2 * 7.68px);color:var(--d-ink-2);font-weight:600}
+  .rb .rpc{font-size:calc(2.8 * 7.68px);font-weight:700;color:var(--d-good)}
+  .batt{position:relative;height:calc(1.6 * 7.68px);border-radius:999px;overflow:hidden;margin-top:calc(.8 * 7.68px);background:var(--d-empty)}
+  .batt .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#ff3d3d,#ff9f1a 34%,#ffe14d 55%,#7ae27a 78%,#2fd98a)}
+
+  .odo .ov{font-size:calc(4.2 * 7.68px);font-weight:700;color:var(--d-ink);line-height:1;margin-top:calc(.2 * 7.68px)}
+  .odo .ov small{font-size:calc(2.2 * 7.68px);color:var(--d-ink-2);font-weight:600}
+  .odo .orow{display:flex;justify-content:space-between;font-size:calc(1.9 * 7.68px);color:var(--d-ink-2);font-weight:600;margin-top:calc(.6 * 7.68px)}
+  .odo .orow b{color:var(--d-ink)}
+  .trip .th{display:flex;align-items:center;gap:calc(.9 * 12.8px);font-size:calc(2 * 7.68px);color:var(--d-ink-3);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .trip .th svg{width:calc(2.5 * 7.68px);height:calc(2.5 * 7.68px);color:var(--d-mode)}
+  .trip .tbig{font-size:calc(4.2 * 7.68px);font-weight:700;color:var(--d-ink);line-height:1;margin-top:calc(.2 * 7.68px)}
+  .trip .tbig small{font-size:calc(2.2 * 7.68px);color:var(--d-ink-2);font-weight:600}
+  .trip .trow{display:flex;justify-content:space-between;font-size:calc(1.9 * 7.68px);color:var(--d-ink-2);font-weight:600;margin-top:calc(.5 * 7.68px)}
+  .trip .trow b{color:var(--d-ink)}
+
+  .dock{display:flex;align-items:center;justify-content:center;gap:calc(4 * 12.8px)}
+  .dock .app{width:calc(7.6 * 7.68px);height:calc(7.6 * 7.68px);border-radius:calc(2 * 7.68px);display:grid;place-items:center;background:var(--d-surf);border:1px solid var(--d-line);cursor:pointer;position:relative}
+  .dock .app svg{width:calc(4.2 * 7.68px);height:calc(4.2 * 7.68px)}
+  .dock .app .nm{position:absolute;bottom:calc(-2.8 * 7.68px);left:50%;transform:translateX(-50%);font-size:calc(1.7 * 7.68px);color:var(--d-ink-3);white-space:nowrap;font-weight:600}
+  .trunkbtn{display:flex;flex-direction:column;align-items:center;gap:calc(.5 * 7.68px);background:none;border:0;cursor:pointer;font-family:inherit;transition:opacity .45s ease,transform .45s cubic-bezier(.4,0,.2,1)}
+  .trunkbtn .bcircle{width:calc(9.4 * 7.68px);height:calc(9.4 * 7.68px);border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--d-mode) 24%,transparent),var(--d-surf));border:1px solid color-mix(in srgb,var(--d-mode) 45%,transparent);transition:.2s}
+  .trunkbtn .bcircle svg{width:calc(5 * 7.68px);height:calc(5 * 7.68px)}
+  .trunkbtn .blid{transform-origin:12px 14px;transition:transform .5s cubic-bezier(.3,1.4,.4,1)}
+  .trunkbtn .blabel{font-size:calc(1.8 * 7.68px);color:var(--d-ink-2);font-weight:600}
+  .cluster.trunk-open .trunkbtn .blid{transform:rotate(-26deg) translateY(-1px)}
+  .cluster.trunk-open .trunkbtn .bcircle{background:linear-gradient(160deg,color-mix(in srgb,var(--d-mode) 40%,transparent),var(--d-surf));box-shadow:0 0 16px var(--d-glow)}
+  .cluster.is-moving .trunkbtn{opacity:.35;filter:grayscale(.55)}   /* dim (don't hide) Open Trunk while riding; tap queues it to open at the next stop */
+  .trunk-toast{position:absolute;left:50%;bottom:calc(15 * 7.68px);transform:translateX(-50%) translateY(calc(1.2 * 7.68px));display:flex;align-items:center;gap:calc(1.1 * 12.8px);background:var(--d-solid);border:1px solid color-mix(in srgb,var(--d-mode) 50%,transparent);border-radius:999px;padding:calc(1 * 7.68px) calc(2.2 * 12.8px);font-size:calc(2.3 * 7.68px);font-weight:700;color:var(--d-ink);opacity:0;pointer-events:none;transition:.3s;z-index:6;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .trunk-toast svg{width:calc(3 * 7.68px);height:calc(3 * 7.68px);color:var(--d-mode)}
+  .trunk-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .app-toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.95);background:var(--d-solid);border:1px solid color-mix(in srgb,var(--d-mode) 45%,transparent);border-radius:calc(2.4 * 7.68px);padding:calc(1.6 * 7.68px) calc(2.8 * 12.8px);font-size:calc(2.7 * 7.68px);font-weight:700;color:var(--d-ink);opacity:0;pointer-events:none;transition:.2s;z-index:6;box-shadow:0 12px 34px rgba(0,0,0,.5)}
+  .app-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+  /* ---------- theme sheet (long-press) ---------- */
+  .themesheet{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:rgba(2,6,14,.5);opacity:0;pointer-events:none;transition:.22s}
+  .cluster.theme-open .themesheet{opacity:1;pointer-events:auto}
+  .ts-card{background:var(--d-solid);border:1px solid var(--d-line);border-radius:calc(3 * 7.68px);padding:calc(2.4 * 7.68px) calc(2.4 * 12.8px);box-shadow:0 18px 50px rgba(0,0,0,.5);text-align:center;transform:scale(.96);transition:.22s}
+  .cluster.theme-open .ts-card{transform:scale(1)}
+  .ts-h{font-size:calc(2.4 * 7.68px);font-weight:700;color:var(--d-ink);margin-bottom:calc(1.6 * 7.68px)}
+  .ts-opts{display:flex;gap:calc(1.6 * 12.8px)}
+  .ts-opt{appearance:none;border:1px solid var(--d-line);background:var(--d-surf);cursor:pointer;font-family:inherit;border-radius:calc(2 * 7.68px);padding:calc(1.6 * 7.68px) calc(1.8 * 12.8px);display:flex;flex-direction:column;align-items:center;gap:calc(1 * 7.68px);color:var(--d-ink-2);font-weight:700;font-size:calc(2 * 7.68px);transition:.14s}
+  .ts-opt .sw{width:calc(7 * 7.68px);height:calc(7 * 7.68px);border-radius:50%;border:2px solid rgba(255,255,255,.2)}
+  .ts-opt[aria-pressed="true"]{border-color:var(--d-acc);color:var(--d-ink);background:color-mix(in srgb,var(--d-acc) 16%,var(--d-surf))}
+  .sw-obsidian{background:radial-gradient(circle at 35% 30%,#1b3550,#06111f)}
+  .sw-ember{background:radial-gradient(circle at 35% 30%,#3a1a0c,#160d07)}
+  .sw-solar{background:radial-gradient(circle at 35% 30%,#ffffff,#d6e2f2)}
+  .sw-nebula{background:radial-gradient(circle at 35% 30%,#3a1f63,#0a0518)}
+  .sw-jade{background:radial-gradient(circle at 35% 30%,#0c4a36,#03120c)}
+
+  /* ---------- RIDE MODES ---------- */
+  .modes{position:absolute;inset:calc(8.4 * 7.68px) calc(4.6 * 12.8px) calc(3 * 7.68px);overflow:auto;display:flex;flex-direction:column;gap:calc(1.8 * 7.68px);scrollbar-width:thin}
+  .modes h3.sec{font-size:calc(2.3 * 7.68px);letter-spacing:.14em;text-transform:uppercase;color:var(--d-ink-3);margin-bottom:calc(1.2 * 7.68px);font-family:var(--mono);font-weight:600}
+  .mrow{display:grid;grid-template-columns:1.1fr 1fr;gap:calc(2 * 12.8px)}
+  .modelist{display:flex;flex-direction:column;gap:calc(1 * 7.68px)}
+  .mode{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:calc(1.4 * 12.8px);cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 56%),var(--d-surf);border:1px solid var(--d-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);border-radius:calc(2.2 * 7.68px);padding:calc(1.3 * 7.68px) calc(1.6 * 12.8px);transition:transform .16s,border-color .16s,background .16s}
+  .mode:active{transform:scale(.99)}
+  .mode[aria-pressed="true"]{border-color:var(--m);background:linear-gradient(180deg,color-mix(in srgb,var(--m) 16%,transparent),var(--d-surf));box-shadow:0 0 0 1px var(--m) inset}
+  .mode .ic{width:calc(5 * 7.68px);height:calc(5 * 7.68px);border-radius:calc(1.5 * 7.68px);display:grid;place-items:center;background:var(--d-surf-2);color:var(--m)}
+  .mode .ic svg{width:calc(3 * 7.68px);height:calc(3 * 7.68px)}
+  .mode .nm{font-size:calc(2.9 * 7.68px);font-weight:700;color:var(--d-ink);line-height:1.1}
+  .mode .sub{font-size:calc(1.9 * 7.68px);color:var(--d-ink-3);font-weight:500}
+  .mode .km{text-align:right}.mode .km b{font-size:calc(3.8 * 7.68px);font-weight:700;color:var(--m);line-height:1}.mode .km span{font-size:calc(1.8 * 7.68px);color:var(--d-ink-3);display:block;font-weight:600}
+  .exp{background:linear-gradient(180deg,color-mix(in srgb,var(--d-mode) 16%,transparent),var(--d-surf));border:1px solid color-mix(in srgb,var(--d-mode) 45%,transparent);border-radius:calc(2.6 * 7.68px);padding:calc(1.8 * 7.68px) calc(1.8 * 12.8px);display:flex;flex-direction:column;justify-content:center}
+  .exp .lab{font-size:calc(2.1 * 7.68px);color:var(--d-ink-2);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+  .exp .big{font-size:calc(9 * 7.68px);font-weight:700;color:var(--d-mode);line-height:.9;margin:calc(.4 * 7.68px) 0}.exp .big small{font-size:calc(3 * 7.68px);color:var(--d-ink-2)}
+  .exp .sub{font-size:calc(2 * 7.68px);color:var(--d-ink-3);font-weight:600}
+  .telemetry{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(1.4 * 12.8px)}
+  .tcell{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 56%),var(--d-surf);border:1px solid var(--d-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 12px rgba(0,0,0,.22);border-radius:calc(2.2 * 7.68px);padding:calc(1.4 * 7.68px) calc(1.3 * 12.8px);display:flex;flex-direction:column;gap:calc(.7 * 7.68px)}
+  .tcell .th{display:flex;align-items:center;gap:calc(.8 * 12.8px);font-size:calc(1.9 * 7.68px);color:var(--d-ink-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+  .tcell .th svg{width:calc(2.8 * 7.68px);height:calc(2.8 * 7.68px);color:var(--d-acc)}
+  .tcell .tv{font-size:calc(3.6 * 7.68px);font-weight:700;color:var(--d-ink);line-height:1}.tcell .tv small{font-size:calc(2 * 7.68px);color:var(--d-ink-2);font-weight:600}
+  .tcell .tsub{font-size:calc(1.9 * 7.68px);font-weight:600;color:var(--d-ink-3)}
+  .stats{background:var(--d-surf);border:1px solid var(--d-line);border-radius:calc(2.6 * 7.68px);padding:calc(1.6 * 7.68px) calc(1.8 * 12.8px)}
+  .stats .sh{display:flex;align-items:center;justify-content:space-between}
+  .stats .sh .t{font-size:calc(2.3 * 7.68px);font-weight:700;color:var(--d-ink)}
+  .stats .sh .d{font-size:calc(5 * 7.68px);font-weight:700;color:var(--d-ink)}.stats .sh .d small{font-size:calc(2.2 * 7.68px);color:var(--d-ink-2)}
+  .stats .segbar{height:calc(1.6 * 7.68px);border-radius:999px;overflow:hidden;display:flex;margin:calc(1.2 * 7.68px) 0 calc(1.3 * 7.68px);background:var(--d-empty)}
+  .stats .segbar i{height:100%}
+  .stats .modegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(1.2 * 12.8px)}
+  .stats .mstat{background:var(--d-surf-2);border-radius:calc(1.6 * 7.68px);padding:calc(1 * 7.68px) calc(1 * 12.8px);text-align:center}
+  .stats .mstat .ml{font-size:calc(1.9 * 7.68px);font-weight:700;letter-spacing:.06em}
+  .stats .mstat .mv{font-size:calc(3 * 7.68px);font-weight:700;color:var(--d-ink);line-height:1.1}.stats .mstat .mv small{font-size:calc(1.8 * 7.68px);color:var(--d-ink-2)}
+
+  /* ---------- APPS (real-looking icons) ---------- */
+  .launch{position:absolute;inset:calc(7.4 * 7.68px) calc(4 * 12.8px) calc(2.8 * 7.68px);display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:min-content;gap:calc(1.7 * 7.68px) calc(1 * 12.8px);align-content:start;overflow:auto;scrollbar-width:thin}
+  .lapp{display:flex;flex-direction:column;align-items:center;gap:calc(.9 * 7.68px);cursor:pointer}
+  .lapp .ico{width:calc(9 * 7.68px);height:calc(9 * 7.68px);border-radius:calc(2.6 * 7.68px);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14);transition:.16s}
+  .lapp .ico svg{width:calc(5 * 7.68px);height:calc(5 * 7.68px)}
+  .lapp .lbl{font-size:calc(1.8 * 7.68px);color:var(--d-ink-2);font-weight:600;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lapp:hover .ico{transform:translateY(calc(-.7 * 7.68px))}
+
+  /* ---------- SETTINGS (S1Mods v1.6) ---------- */
+  .settings{position:absolute;inset:calc(8.4 * 7.68px) calc(4.6 * 12.8px) calc(3 * 7.68px);display:grid;grid-template-columns:32% 1fr;gap:calc(2.2 * 12.8px)}
+  .setrail{display:flex;flex-direction:column;gap:calc(.8 * 7.68px);overflow:auto;scrollbar-width:thin;padding-right:calc(.4 * 12.8px)}
+  .setcat{display:flex;align-items:center;gap:calc(1.1 * 12.8px);background:var(--d-surf);border:1px solid var(--d-line);border-radius:calc(1.8 * 7.68px);padding:calc(1.15 * 7.68px) calc(1.3 * 12.8px);cursor:pointer;color:var(--d-ink-2);font-weight:600;font-size:calc(2.2 * 7.68px);transition:.14s;text-align:left;width:100%;font-family:inherit}
+  .setcat svg{width:calc(2.9 * 7.68px);height:calc(2.9 * 7.68px);flex:none}
+  .setcat[aria-pressed="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--d-mode) 18%,transparent),var(--d-surf));border-color:var(--d-mode);color:var(--d-ink)}
+  .setpane{background:var(--d-surf);border:1px solid var(--d-line);border-radius:calc(2.4 * 7.68px);padding:calc(1.6 * 7.68px) calc(2 * 12.8px);overflow:auto;scrollbar-width:thin}
+  .setpane[hidden]{display:none}
+  .setpane h4{font-family:var(--mono);font-size:calc(2.4 * 7.68px);color:var(--d-ink);margin:0 0 calc(.4 * 7.68px);font-weight:700}
+  .setpane .psub{font-size:calc(1.9 * 7.68px);color:var(--d-ink-3);font-weight:500;margin-bottom:calc(1.2 * 7.68px)}
+  .setrow{display:flex;align-items:center;justify-content:space-between;gap:calc(1 * 12.8px);padding:calc(1.05 * 7.68px) 0;border-bottom:1px solid var(--d-line);font-size:calc(2.2 * 7.68px)}
+  .setrow:last-child{border-bottom:0}
+  .setrow .k{color:var(--d-ink-2);font-weight:600}
+  .setrow .v{color:var(--d-ink);font-weight:700}.setrow .v.acc{color:var(--d-mode)}.setrow .v.good{color:var(--d-good)}
+  .chipbtn{font-family:inherit;font-weight:700;font-size:calc(1.9 * 7.68px);color:var(--d-mode);background:color-mix(in srgb,var(--d-mode) 16%,transparent);border:1px solid color-mix(in srgb,var(--d-mode) 40%,transparent);border-radius:999px;padding:calc(.5 * 7.68px) calc(1.3 * 12.8px);cursor:pointer}
+  .sw{width:calc(6.6 * 7.68px);height:calc(3.4 * 7.68px);border-radius:999px;background:var(--d-empty);border:1px solid var(--d-line);position:relative;cursor:pointer;flex:none;transition:.16s}
+  .sw::after{content:"";position:absolute;top:50%;left:calc(.5 * 7.68px);width:calc(2.6 * 7.68px);height:calc(2.6 * 7.68px);border-radius:50%;background:var(--d-ink-3);transform:translateY(-50%);transition:.16s}
+  .sw[aria-pressed="true"]{background:var(--d-mode);border-color:var(--d-mode)}
+  .sw[aria-pressed="true"]::after{left:calc(100% - calc(3.1 * 7.68px));background:#fff}
+  .themechips{display:flex;gap:calc(1 * 12.8px);padding:calc(1 * 7.68px) 0}
+  .tchip{appearance:none;font-family:inherit;cursor:pointer;border:1px solid var(--d-line);background:var(--d-surf-2);border-radius:calc(1.6 * 7.68px);padding:calc(1 * 7.68px) calc(1.2 * 12.8px);display:flex;align-items:center;gap:calc(.8 * 12.8px);color:var(--d-ink-2);font-weight:600;font-size:calc(2 * 7.68px);transition:.14s}
+  .tchip .d{width:calc(2.6 * 7.68px);height:calc(2.6 * 7.68px);border-radius:50%;border:1px solid rgba(255,255,255,.2)}
+  .tchip[aria-pressed="true"]{border-color:var(--d-acc);color:var(--d-ink);background:color-mix(in srgb,var(--d-acc) 14%,var(--d-surf-2))}
+  .presetgrid{display:grid;grid-template-columns:1fr 1fr;gap:calc(1 * 12.8px);margin-top:calc(1 * 7.68px)}
+  .preset{font-family:var(--mono);font-size:calc(1.9 * 7.68px);color:var(--d-ink-2);background:var(--d-solid);border:1px solid var(--d-line);border-radius:calc(1.4 * 7.68px);padding:calc(1 * 7.68px) calc(1.2 * 12.8px);text-align:left}
+  .preset b{color:var(--d-acc);font-weight:600}
+  .riskbar{margin-top:calc(1.2 * 7.68px);display:flex;align-items:center;gap:calc(1 * 12.8px);background:color-mix(in srgb,var(--d-crit) 14%,transparent);border:1px solid color-mix(in srgb,var(--d-crit) 40%,transparent);border-radius:calc(1.6 * 7.68px);padding:calc(1.1 * 7.68px) calc(1.4 * 12.8px);color:var(--d-ink);font-size:calc(1.9 * 7.68px);font-weight:600}
+  .riskbar svg{width:calc(2.8 * 7.68px);height:calc(2.8 * 7.68px);color:var(--d-crit);flex:none}
+  .socials{display:flex;gap:calc(1 * 12.8px);margin-top:calc(1.2 * 7.68px)}
+  .socials a{flex:1;text-align:center;text-decoration:none;color:var(--d-ink);background:var(--d-surf-2);border:1px solid var(--d-line);border-radius:calc(1.4 * 7.68px);padding:calc(1 * 7.68px) 0;font-weight:600;font-size:calc(1.9 * 7.68px)}
+
+  /* ---------- CHARGE (detailed) ---------- */
+  .charge{position:absolute;inset:calc(8.2 * 7.68px) calc(4.6 * 12.8px) calc(3.4 * 7.68px);display:grid;grid-template-columns:.95fr 1.05fr;gap:calc(2.4 * 12.8px);align-items:center}
+  .charge .cleft{display:flex;flex-direction:column;align-items:center;gap:calc(1 * 7.68px)}
+  .charge .cdial{position:relative;width:100%;display:grid;place-items:center}
+  .charge .cdial svg{width:100%;max-height:calc(34 * 7.68px);filter:drop-shadow(0 0 16px var(--d-glow))}
+  .charge .cdial .ctr{position:absolute;text-align:center;line-height:1}
+  .charge .cdial .ctr .pc{font-size:calc(9 * 7.68px);font-weight:700;color:var(--d-ink)}
+  .charge .cdial .ctr .st{font-size:calc(2.2 * 7.68px);color:var(--d-acc);letter-spacing:.18em;font-weight:600;text-transform:uppercase}
+  .charge .ctag{display:flex;gap:calc(1 * 12.8px);font-size:calc(1.9 * 7.68px)}
+  .charge .ctag span{background:var(--d-surf);border:1px solid var(--d-line);border-radius:999px;padding:calc(.5 * 7.68px) calc(1.2 * 12.8px);color:var(--d-ink-2);font-weight:600}
+  .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:calc(1.2 * 12.8px)}
+  .cgrid .cx{background:var(--d-surf);border:1px solid var(--d-line);border-radius:calc(2 * 7.68px);padding:calc(1.2 * 7.68px) calc(1.3 * 12.8px)}
+  .cgrid .cx .k{font-size:calc(1.8 * 7.68px);color:var(--d-ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  .cgrid .cx .v{font-size:calc(3 * 7.68px);color:var(--d-ink);font-weight:700;line-height:1.1;margin-top:calc(.3 * 7.68px)}
+  .cgrid .cx .v small{font-size:calc(1.9 * 7.68px);color:var(--d-ink-2);font-weight:600}
+  .cgrid .cx .v.acc{color:var(--d-acc)}.cgrid .cx .v.good{color:var(--d-good)}.cgrid .cx .v.mode{color:var(--d-mode)}
+
+  /* ---------- LOCK (detailed, no pulldown) ---------- */
+  .lock{position:absolute;inset:0;display:grid;grid-template-columns:1.15fr auto;align-items:center;padding:calc(7 * 7.68px) calc(5.5 * 12.8px) calc(5 * 7.68px);gap:calc(3 * 12.8px)}
+  .lock .clk{font-size:calc(15 * 7.68px);font-weight:700;color:var(--d-ink);line-height:.82;letter-spacing:-.03em}
+  .lock .dt{font-size:calc(2.8 * 7.68px);color:var(--d-ink-2);font-weight:600;margin-top:calc(.8 * 7.68px)}
+  .lock .greet{font-size:calc(2.3 * 7.68px);color:var(--d-ink-3);font-weight:600;margin-top:calc(.3 * 7.68px)}
+  .lock .cst{display:inline-flex;align-items:center;gap:calc(1.2 * 12.8px);background:var(--d-surf);border:1px solid var(--d-line);border-radius:999px;padding:calc(1 * 7.68px) calc(1.8 * 12.8px);font-size:calc(2.4 * 7.68px);color:var(--d-good);font-weight:700;width:max-content;margin-top:calc(1.6 * 7.68px)}
+  .lock .cst svg{width:calc(3 * 7.68px);height:calc(3 * 7.68px)}
+  .lock .linfo{display:flex;gap:calc(1.4 * 12.8px);margin-top:calc(1.6 * 7.68px)}
+  .lock .linfo .li{background:var(--d-surf);border:1px solid var(--d-line);border-radius:calc(1.8 * 7.68px);padding:calc(1 * 7.68px) calc(1.4 * 12.8px)}
+  .lock .linfo .li .k{font-size:calc(1.7 * 7.68px);color:var(--d-ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  .lock .linfo .li .v{font-size:calc(3 * 7.68px);color:var(--d-ink);font-weight:700;line-height:1.1}.lock .linfo .li .v small{font-size:calc(1.8 * 7.68px);color:var(--d-ink-2)}
+  .lock .notif{display:flex;align-items:center;gap:calc(1 * 12.8px);margin-top:calc(1.4 * 7.68px);font-size:calc(2.1 * 7.68px);color:var(--d-ink-2);font-weight:600}
+  .lock .notif svg{width:calc(2.8 * 7.68px);height:calc(2.8 * 7.68px);color:var(--d-mode)}
+  .padwrap{display:flex;flex-direction:column;align-items:center;gap:calc(1 * 7.68px)}
+  .padwrap .pl{font-size:calc(2 * 7.68px);color:var(--d-ink-3);font-weight:600;letter-spacing:.08em}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(1.4 * 12.8px)}
+  .pad button{width:calc(8.4 * 7.68px);height:calc(8.4 * 7.68px);border-radius:50%;border:1px solid var(--d-line);background:var(--d-surf);color:var(--d-ink);font-family:var(--mono);font-size:calc(4 * 7.68px);font-weight:600;cursor:pointer;transition:.12s}
+  .pad button:hover{background:var(--d-surf-2);border-color:var(--d-mode)}
+  .pad .dots{grid-column:1 / -1;display:flex;justify-content:center;gap:calc(1.4 * 12.8px);margin-bottom:calc(.3 * 7.68px)}
+  .pad .dots i{width:calc(1.9 * 7.68px);height:calc(1.9 * 7.68px);border-radius:50%;background:var(--d-ink-3)}.pad .dots i.on{background:var(--d-mode)}
+
+  /* ---------- MAPS ---------- */
+  .maps{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+    background:radial-gradient(60% 60% at 30% 30%,color-mix(in srgb,var(--d-mode) 18%,transparent),transparent),
+      repeating-linear-gradient(55deg,var(--d-line) 0 1px,transparent 1px calc(7 * 7.68px)),
+      repeating-linear-gradient(-35deg,var(--d-line) 0 1px,transparent 1px calc(7 * 7.68px))}
+  .maps .route{position:absolute;inset:0}.maps .route svg{width:100%;height:100%}
+  .maps .mcard{position:relative;background:var(--d-solid);border:1px solid var(--d-line);border-radius:calc(2.6 * 7.68px);padding:calc(2 * 7.68px) calc(3 * 12.8px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .maps .mcard .big{font-size:calc(4.4 * 7.68px);font-weight:700;color:var(--d-ink)}
+  .maps .mcard .sub{font-size:calc(2.2 * 7.68px);color:var(--d-ink-2);font-weight:600}
+  .maps .mcard .eta{font-size:calc(2.1 * 7.68px);color:var(--d-mode);font-weight:700;margin-top:calc(.6 * 7.68px)}
+
+  /* ---------- CONTROL CENTER ---------- */
+  .cc-scrim{position:absolute;inset:0;z-index:7;background:rgba(2,6,14,.3);opacity:0;pointer-events:none;transition:opacity .3s}
+  .cluster.cc-open .cc-scrim{opacity:1;pointer-events:auto}
+  .cc{position:absolute;top:0;left:0;right:0;z-index:8;transform:translateY(-101%);transition:transform .34s cubic-bezier(.3,.9,.3,1);
+    background:color-mix(in srgb,var(--d-solid) 60%,transparent);
+    -webkit-backdrop-filter:blur(calc(2.4 * 7.68px)) saturate(150%);backdrop-filter:blur(calc(2.4 * 7.68px)) saturate(150%);
+    border-bottom:1px solid color-mix(in srgb,var(--d-ink) 16%,transparent);border-radius:0 0 calc(3 * 7.68px) calc(3 * 7.68px);box-shadow:0 18px 44px rgba(0,0,0,.5);
+    padding:calc(4 * 7.68px) calc(4.6 * 12.8px) calc(2.4 * 7.68px);display:flex;flex-direction:column;gap:calc(1.4 * 7.68px)}
+  .cluster.cc-open .cc{transform:translateY(0)}
+  .cc .cchead{display:flex;align-items:center;justify-content:space-between;font-size:calc(2.3 * 7.68px);color:var(--d-ink-2);font-weight:600}
+  .cc .cchead .tog{display:flex;gap:calc(1.1 * 12.8px)}
+  .cc .mini{width:calc(4.8 * 7.68px);height:calc(4.8 * 7.68px);border-radius:50%;display:grid;place-items:center;background:var(--d-surf);border:1px solid var(--d-line);color:var(--d-acc)}.cc .mini svg{width:calc(2.7 * 7.68px);height:calc(2.7 * 7.68px)}
+  .cc .ccgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(1.2 * 12.8px)}
+  .toggle{appearance:none;border:1px solid var(--d-line);background:var(--d-surf);cursor:pointer;border-radius:calc(1.9 * 7.68px);padding:calc(1.2 * 7.68px) calc(1 * 12.8px);display:flex;flex-direction:column;align-items:center;gap:calc(.7 * 7.68px);color:var(--d-ink-2);font-family:inherit;transition:.14s}
+  .toggle svg{width:calc(3.2 * 7.68px);height:calc(3.2 * 7.68px)}.toggle span{font-size:calc(1.9 * 7.68px);font-weight:600}
+  .toggle[aria-pressed="true"]{background:color-mix(in srgb,var(--d-acc) 22%,transparent);border-color:var(--d-acc);color:var(--d-ink)}
+  .ccbottom{display:grid;grid-template-columns:1.2fr 1fr;gap:calc(1.6 * 12.8px)}
+  .regenseg{display:flex;flex-direction:column;gap:calc(.9 * 7.68px)}.regenseg .lab{font-size:calc(1.9 * 7.68px);color:var(--d-ink-3);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .seg{display:flex;gap:calc(.8 * 12.8px);background:var(--d-surf);border:1px solid var(--d-line);border-radius:calc(1.6 * 7.68px);padding:calc(.6 * 7.68px)}
+  .seg button{flex:1;appearance:none;border:0;background:none;cursor:pointer;font-family:inherit;font-size:calc(2 * 7.68px);font-weight:600;color:var(--d-ink-2);padding:calc(.9 * 7.68px) 0;border-radius:calc(1.2 * 7.68px);transition:.14s}
+  .seg button[aria-pressed="true"]{background:var(--d-mode);color:#fff}
+  .sliders{display:flex;flex-direction:column;gap:calc(1 * 7.68px);justify-content:center}
+  .srow{display:flex;align-items:center;gap:calc(1.2 * 12.8px);background:var(--d-surf);border:1px solid var(--d-line);border-radius:calc(1.6 * 7.68px);padding:calc(1 * 7.68px) calc(1.4 * 12.8px)}
+  .srow svg{width:calc(3 * 7.68px);height:calc(3 * 7.68px);color:var(--d-ink-2);flex:none}.srow input{flex:1;accent-color:var(--d-acc)}.srow output{font-size:calc(2 * 7.68px);font-weight:700;color:var(--d-ink);min-width:4ch;text-align:right}
+  .ccfoot{text-align:center;font-size:calc(1.9 * 7.68px);color:var(--d-ink-3);font-weight:600;cursor:pointer}
+
+  .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:22px}
+  .note{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px;box-shadow:var(--shadow)}
+  .note h3{font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .note h3 .n{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700;background:color-mix(in srgb,var(--accent) 14%,transparent);width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none}
+  .note p{margin:0;font-size:13px;color:var(--ink-2)}.note b{color:var(--ink);font-weight:600}
+  .foot{margin-top:24px;font-size:12px;color:var(--ink-3);line-height:1.6}.foot b{color:var(--ink-2)}
+
+  @media (max-width:720px){
+    .mrow{grid-template-columns:1fr}.telemetry{grid-template-columns:repeat(2,1fr)}
+    .charge{grid-template-columns:1fr;gap:calc(1.6 * 7.68px)}.lock{grid-template-columns:1fr;gap:calc(2.4 * 7.68px);justify-items:center;text-align:center}
+    .ccbottom{grid-template-columns:1fr}.settings{grid-template-columns:36% 1fr}.launch{grid-template-columns:repeat(4,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<style id="pulse-app-mode">
+/* ===== Pulse HMI — on-device app mode =====
+   Show ONLY the cluster, locked to the screen. Hide the designer-showcase
+   chrome (header, preview pills, tab bar, explainer notes) and stop the page
+   scrolling — the scroll was what smeared the tripled / ghosted copies. */
+html,body{margin:0!important;padding:0!important;height:100%;width:100%;overflow:hidden;background:#000;}
+/* Generically hide EVERYTHING except the wrap -> device-shell -> cluster chain,
+   so any showcase element (header, pills, tab bar, notes, footer/legal credits)
+   is gone without having to name each one. */
+body > *:not(.wrap){display:none!important;}
+.wrap{max-width:none!important;width:100vw!important;height:100vh!important;margin:0!important;padding:0!important;display:block!important;}
+.wrap > *:not(.device-shell){display:none!important;}
+.device-shell{border:0!important;border-radius:0!important;padding:0!important;margin:0!important;background:#000!important;box-shadow:none!important;width:100vw!important;height:100vh!important;display:flex!important;align-items:center;justify-content:center;}
+.device-shell > *:not(.cluster){display:none!important;}
+/* App mode: pin a fixed 1280x768 canvas, centred and letterboxed. Use `zoom` (re-rasterises text
+   and vectors at the final size = crisp) instead of transform:scale (which scales a blurry bitmap). */
+.cluster{position:fixed!important;inset:0!important;margin:auto!important;width:1280px!important;height:768px!important;zoom:var(--pulse-scale,1);transform:none!important;border-radius:0!important;}
+/* ---- v0.9: legibility, motion, warnings, toast ---- */
+.statusbar{font-size:calc(2.95 * 7.68px)}
+.telemetry{grid-template-columns:repeat(3,1fr)!important}
+.cx .k,.setrow .k,.li .k{font-size:calc(2.5 * 7.68px)!important}
+.cx .v,.setrow .v,.li .v{font-size:calc(3.1 * 7.68px)!important}
+.tcell .tv{font-size:calc(3.4 * 7.68px)!important}
+.tcell .th,.tcell .tsub{font-size:calc(2.35 * 7.68px)!important}
+.mstat .mv{font-size:calc(2.9 * 7.68px)!important}
+.lock .pad button{width:calc(10.6 * 7.68px)!important;height:calc(10.6 * 7.68px)!important;font-size:calc(4.6 * 7.68px)!important}
+#cluster .screen:not([hidden]){animation:pgin .3s cubic-bezier(.22,.61,.36,1) both}
+@keyframes pgin{from{opacity:0;transform:translateX(calc(1.8 * 12.8px))}to{opacity:1;transform:none}}
+.warnbar{position:absolute;left:50%;top:calc(13.5 * 7.68px);transform:translateX(-50%);z-index:9;display:none;align-items:center;gap:calc(.9 * 12.8px);max-width:82%;padding:calc(1.15 * 7.68px) calc(2 * 12.8px);border-radius:999px;background:rgba(255,150,30,.16);border:1px solid rgba(255,170,60,.55);color:#ffd9a6;font-weight:700;font-size:calc(2.55 * 7.68px);line-height:1.15;box-shadow:0 calc(.6 * 7.68px) calc(2 * 7.68px) rgba(0,0,0,.45)}
+.warnbar.show{display:inline-flex}
+.warnbar.crit{background:rgba(255,60,60,.2);border-color:rgba(255,90,90,.7);color:#ffc6c6}
+.cluster.cc-open .warnbar{visibility:hidden}   /* don't poke the warning through the frosted Control Center */
+.warnbar svg{width:calc(3 * 7.68px);height:calc(3 * 7.68px);flex:0 0 auto}
+.app-toast{position:absolute;top:auto;left:50%;bottom:calc(13 * 7.68px);transform:translateX(-50%) translateY(calc(1.4 * 7.68px));z-index:10;background:rgba(10,14,22,.94);border:1px solid var(--d-line);color:var(--d-ink);padding:calc(1.1 * 7.68px) calc(2.2 * 12.8px);border-radius:999px;font-weight:700;font-size:calc(2.4 * 7.68px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.app-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ---- v0.10: scale up for the real 7" Ola panel (read from a distance) ---- */
+.statusbar{font-size:calc(3.35 * 7.68px)!important}
+.statusbar .sb-r{gap:calc(2.1 * 12.8px)!important}
+.sb-ic{width:calc(3.7 * 7.68px)!important;height:calc(3.7 * 7.68px)!important}
+/* control-center grab — larger, easier to hit; also opens on swipe-down */
+.grab{height:calc(3.4 * 7.68px)!important;width:calc(18 * 12.8px)!important;padding-bottom:calc(.7 * 7.68px)!important}
+.grab::before{width:calc(9 * 12.8px)!important;height:calc(.68 * 7.68px)!important}
+/* dial / middle circle */
+.dial svg{max-height:calc(52 * 7.68px)!important}
+.dial-core .gear{font-size:calc(16 * 7.68px)!important}
+.dial-core .gear.spd{font-size:calc(19.5 * 7.68px)!important}
+.dial-core .gear.stand svg{width:auto!important;height:calc(30 * 7.68px)!important;transform:translateX(calc(1.8 * 7.68px))!important;filter:drop-shadow(0 calc(.5 * 7.68px) calc(1.5 * 7.68px) rgba(0,0,0,.55))}
+.dial-core .state{font-size:calc(3.3 * 7.68px)!important}
+.dial-core .state.sm{font-size:calc(2.4 * 7.68px)!important}
+.dial-hint{font-size:calc(2.3 * 7.68px)!important}
+.telltales .tt{width:calc(6 * 7.68px)!important;height:calc(6 * 7.68px)!important}
+/* the four home tiles */
+.tile .k,.trip .th{font-size:calc(2.5 * 7.68px)!important}
+.power .pval,.rb .rrange,.odo .ov,.trip .tbig{font-size:calc(5 * 7.68px)!important}
+.power .pval small,.rb .rrange small,.odo .ov small,.trip .tbig small{font-size:calc(2.6 * 7.68px)!important}
+.rb .klabels,.odo .orow,.trip .trow{font-size:calc(2.3 * 7.68px)!important}
+.rb .rpc{font-size:calc(3.3 * 7.68px)!important}
+.power .plabels{font-size:calc(2 * 7.68px)!important}
+/* bottom dock */
+.dock{gap:calc(5 * 12.8px)!important}
+.dock .app{width:calc(9.2 * 7.68px)!important;height:calc(9.2 * 7.68px)!important}
+.dock .app svg{width:calc(5.2 * 7.68px)!important;height:calc(5.2 * 7.68px)!important}
+.dock .app .nm{font-size:calc(2 * 7.68px)!important}
+.trunkbtn .bcircle{width:calc(11.2 * 7.68px)!important;height:calc(11.2 * 7.68px)!important}
+.trunkbtn .bcircle svg{width:calc(6 * 7.68px)!important;height:calc(6 * 7.68px)!important}
+.trunkbtn .blabel{font-size:calc(2.2 * 7.68px)!important}
+/* settings tiles bigger */
+.setcat{font-size:calc(2.75 * 7.68px)!important}
+.setcat svg{width:calc(3.3 * 7.68px)!important;height:calc(3.3 * 7.68px)!important}
+.setpane h4{font-size:calc(3.1 * 7.68px)!important}
+.setrow{font-size:calc(2.75 * 7.68px)!important}
+.setrow .k{font-size:calc(2.85 * 7.68px)!important}
+.setrow .v{font-size:calc(3.5 * 7.68px)!important}
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2v7m0 0 4-3m-4 3L8 6m4 16a7 7 0 1 0-7-7" stroke="#06110f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div><h1>Pulse HMI</h1><p>A theme for S1Mods</p></div>
+    </div>
+    <p class="lede">A 2027 visual theme for the Ola S1 cluster and the <b>S1Mods v1.6</b> tool — mode-aware colour, a smooth bipolar power meter, a pull-down control center, and a settings panel that carries S1Mods' real features.</p>
+  </header>
+
+  <div class="controls">
+    <div class="cgroup"><span class="ctl-label">Theme</span>
+      <div class="pills" role="group" aria-label="Cluster theme" id="skins">
+        <button class="pill-btn" data-skin="obsidian" aria-pressed="true"><span class="dot dot-obsidian"></span>Obsidian</button>
+        <button class="pill-btn" data-skin="ember" aria-pressed="false"><span class="dot dot-ember"></span>Ember</button>
+        <button class="pill-btn" data-skin="nebula" aria-pressed="false"><span class="dot dot-nebula"></span>Nebula</button>
+        <button class="pill-btn" data-skin="jade" aria-pressed="false"><span class="dot dot-jade"></span>Jade</button>
+      </div>
+    </div>
+    <div class="cgroup"><span class="ctl-label">Mode</span>
+      <div class="pills" role="group" aria-label="Ride mode" id="modepills">
+        <button class="pill-btn" data-mode="eco" aria-pressed="false"><span class="dot dot-eco"></span>Eco</button>
+        <button class="pill-btn" data-mode="normal" aria-pressed="true"><span class="dot dot-normal"></span>Normal</button>
+        <button class="pill-btn" data-mode="sport" aria-pressed="false"><span class="dot dot-sport"></span>Sport</button>
+        <button class="pill-btn" data-mode="hyper" aria-pressed="false"><span class="dot dot-hyper"></span>Hyper</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="device-shell">
+    <div class="screen-tabs" role="tablist" aria-label="Screen">
+      <button class="tab" role="tab" aria-selected="true"  data-screen="home">Home</button>
+      <button class="tab" role="tab" aria-selected="false" data-screen="modes">Ride&nbsp;Modes</button>
+      <button class="tab" role="tab" aria-selected="false" data-screen="apps">Apps</button>
+      <button class="tab" role="tab" aria-selected="false" data-screen="charge">Charging</button>
+      <button class="tab" role="tab" aria-selected="false" data-screen="settings">Settings</button>
+    </div>
+
+    <div class="cluster" id="cluster" data-skin="obsidian" data-mode="normal" style="--d-mode:#3b82f6">
+      <div class="cc-scrim" id="cc-scrim"></div>
+      <div class="warnbar" id="warnbar"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 10v4m0 3h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg> <span id="warnbar-tx"></span></div>
+      <div class="grab" id="grab" title="Pull down for Control Center"></div>
+
+      <!-- theme sheet (long-press) -->
+      <div class="themesheet" id="themesheet">
+        <div class="ts-card">
+          <div class="ts-h">Cluster theme</div>
+          <div class="ts-opts" id="ts-opts">
+            <button class="ts-opt" data-skin="obsidian" aria-pressed="true"><span class="sw sw-obsidian"></span>Obsidian</button>
+            <button class="ts-opt" data-skin="ember" aria-pressed="false"><span class="sw sw-ember"></span>Ember</button>
+            <button class="ts-opt" data-skin="nebula" aria-pressed="false"><span class="sw sw-nebula"></span>Nebula</button>
+            <button class="ts-opt" data-skin="jade" aria-pressed="false"><span class="sw sw-jade"></span>Jade</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CONTROL CENTER ===== -->
+      <div class="cc" id="cc" aria-label="Control center">
+        <div class="cchead"><span>9:18 PM · Sun 29 Nov</span>
+          <div class="tog">
+            <span class="mini"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            <span class="mini"><svg viewBox="0 0 24 24" fill="none"><path d="M7 7l10 10-5 4V3l5 4L7 17" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          </div>
+        </div>
+        <div class="ccgrid">
+          <button class="toggle" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8"/></svg><span>Lock</span></button>
+          <button class="toggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13h16v7H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 13 12 5l4 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Open Boot</span></button>
+          <button class="toggle" aria-pressed="false" id="t-dark"><svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Dark Mode</span></button>
+          <button class="toggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Hazard</span></button>
+          <button class="toggle" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none"><rect x="2.4" y="6" width="19.2" height="12" rx="6" stroke="currentColor" stroke-width="1.9"/><rect x="5.3" y="8.2" width="5.6" height="7.6" rx="2.4" fill="currentColor"/><rect x="13.1" y="8.2" width="5.6" height="7.6" rx="2.4" fill="currentColor"/></svg><span>Smart DRL</span></button>
+          <button class="toggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Stock Dash</span></button>
+          <button class="toggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Trip Reset</span></button>
+          <button class="toggle" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14a7 7 0 0 1 0-14Z" fill="currentColor"/><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Auto Bright</span></button>
+        </div>
+        <div class="ccbottom">
+          <div class="regenseg"><span class="lab">Regenerative Braking</span>
+            <div class="seg" role="group"><button aria-pressed="true">Default</button><button aria-pressed="false">Low</button><button aria-pressed="false">High</button><button aria-pressed="false">Off</button></div>
+          </div>
+          <div class="sliders">
+            <div class="srow"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="range" min="0" max="100" value="100" aria-label="Brightness"><output>100%</output></div>
+            <div class="srow"><svg viewBox="0 0 24 24" fill="none"><path d="M4 9v6h4l5 4V5L8 9H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="range" min="0" max="100" value="87" aria-label="Volume"><output>87%</output></div>
+          </div>
+        </div>
+        <div class="ccfoot" id="cc-close">▲ Swipe up to close</div>
+      </div>
+
+      <!-- ===== HOME ===== -->
+      <div class="screen" id="s-home">
+        <div class="statusbar">
+          <span class="sb-chip" id="home-mode-chip" style="color:var(--d-mode)">NORMAL · Ready</span>
+          <span class="sb-r">
+            <svg class="sb-ic" id="sb-drl" style="display:none" viewBox="0 0 24 24" fill="none" aria-label="Smart DRL"><rect x="2.4" y="6.4" width="19.2" height="11.2" rx="5.6" stroke="currentColor" stroke-width="1.9"/><rect x="5.4" y="8.4" width="5.5" height="7.2" rx="2.3" fill="currentColor"/><rect x="13.1" y="8.4" width="5.5" height="7.2" rx="2.3" fill="currentColor"/></svg>
+            <svg class="sb-ic" viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            <svg class="sb-ic" viewBox="0 0 24 24" fill="none" style="color:#4b8bff"><path d="M7 7l10 10-5 4V3l5 4L7 17" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span class="sb-chip soc" data-soc="64">64%</span><span class="sb-chip">8:39</span>
+          </span>
+        </div>
+        <div class="telltales" aria-label="Tell-tales">
+          <span class="tt turn left" id="tt-left" title="Left indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M14 5l-7 7 7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tt hl low" id="tt-hl" title="Headlight — tap for low / high / off"><svg id="hl-ico" viewBox="0 0 24 24" fill="none"></svg></span>
+          <span class="tt turn right" id="tt-right" title="Right indicator"><svg viewBox="0 0 24 24" fill="none"><path d="M10 5l7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          
+        </div>
+        <div class="home-grid">
+          <div class="stack left">
+            <div class="tile power">
+              <div class="k">Power</div>
+              <div class="pval"><span id="pw" style="color:var(--d-ink-3)">0.0</span> <small>kW</small></div>
+              <div class="pbar"><span class="mid"></span><i id="pfill"></i></div>
+              <div class="plabels"><span>Regen</span><span>Output</span></div>
+            </div>
+            <div class="tile rb">
+              <div class="klabels"><span>Range</span><span>Battery</span></div>
+              <div class="rbtop"><div class="rrange"><span id="pulse-range">—</span> <small>km</small></div><div class="rpc soc" data-soc="64">64%</div></div>
+              <div class="batt"><span class="fill" style="width:64%"></span></div>
+            </div>
+          </div>
+
+          <div class="dial" id="dial" title="Tap to simulate riding">
+            <svg viewBox="0 0 220 220" aria-hidden="true">
+              <defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--d-mode)"/><stop offset="1" stop-color="color-mix(in srgb,var(--d-mode) 40%,#ffffff)"/></linearGradient></defs>
+              <circle cx="110" cy="110" r="96" fill="none" stroke="var(--d-line)" stroke-width="3"/>
+              <circle id="dialarc" cx="110" cy="110" r="96" fill="none" stroke="url(#dg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="452" stroke-dashoffset="150" transform="rotate(135 110 110)"/>
+            </svg>
+            <div class="darrow up"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 L22 14 H15.5 V21 H8.5 V14 H2 Z" fill="currentColor"/></svg></div>
+            <div class="darrow down"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21 L2 10 H8.5 V3 H15.5 V10 H22 Z" fill="currentColor"/></svg></div>
+            <div class="dial-core"><div class="gear" id="dial-gear">P</div><div class="state" id="dial-state">PARKED</div></div>
+            <div class="dial-hint" id="dial-hint">Side-stand up to ride</div>
+          </div>
+
+          <div class="stack right">
+            <div class="tile odo">
+              <div class="k">Odometer</div>
+              <div class="ov"><span id="pulse-odo">—</span> <small>km</small></div>
+              <div class="orow"><span>Trip A</span><b id="pulse-tripA">—</b></div>
+            </div>
+            <div class="tile trip">
+              <div class="th"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.2" fill="currentColor"/></svg> Current Trip</div>
+              <div class="tbig"><span id="pulse-tripDist">—</span> <small>km</small></div>
+              <div class="trow"><span id="pulse-tripTime">—</span><b id="pulse-tripAvg">—</b></div>
+            </div>
+          </div>
+
+          <nav class="dock" aria-label="Home dock">
+            <span class="app" data-launch="aa" title="Android Auto"><svg viewBox="0 0 24 24" fill="none"><path d="M4 18 9.2 7.2a3.1 3.1 0 0 1 5.6 0L20 18" stroke="var(--d-good)" stroke-width="1.9" stroke-linecap="round"/><circle cx="8.3" cy="14" r="1.3" fill="var(--d-good)"/><circle cx="15.7" cy="14" r="1.3" fill="var(--d-good)"/></svg><span class="nm">Android Auto</span></span>
+            <button class="trunkbtn" id="trunkbtn" aria-pressed="false">
+              <span class="bcircle"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="14" width="18" height="6" rx="1.5" stroke="var(--d-mode)" stroke-width="1.8"/><path class="blid" d="M4 14 L12 8 L20 14" stroke="var(--d-mode)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="blabel" id="trunk-label">Open Trunk</span>
+            </button>
+            <span class="app" data-launch="carplay" title="Apple CarPlay"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="4" stroke="var(--d-ink)" stroke-width="1.8"/><path d="M8.5 15c.7-2.4 2-3.6 3.5-3.6S14.8 12.6 15.5 15" stroke="var(--d-ink)" stroke-width="1.8" stroke-linecap="round"/></svg><span class="nm">CarPlay</span></span>
+          </nav>
+        </div>
+
+        <div class="trunk-toast" id="trunk-toast"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Trunk Opened</div>
+      </div>
+
+      <!-- ===== RIDE MODES ===== -->
+      <div class="screen" id="s-modes" hidden>
+        <div class="statusbar"><span class="sb-chip">Ride Modes</span>
+          <span class="sb-r"><svg class="sb-ic" viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sb-chip soc" data-soc="64">64%</span><span class="sb-chip">8:39</span></span></div>
+        <div class="modes">
+          <div class="mrow">
+            <div>
+              <h3 class="sec">Mode — expected range</h3>
+              <div class="modelist" id="modelist">
+                <button class="mode" data-mode="eco" data-wh="21" style="--m:#2fd98a" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13c0-5 5-8 9-8-1 8-5 11-9 11v-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span><span class="nm">Eco</span><br><span class="sub">Max efficiency</span></span><span class="km"><b data-km>—</b><span>km</span></span></button>
+                <button class="mode" data-mode="normal" data-wh="28" style="--m:#3b82f6" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><span class="nm">Normal</span><br><span class="sub">Daily balance</span></span><span class="km"><b data-km>—</b><span>km</span></span></button>
+                <button class="mode" data-mode="sport" data-wh="38" style="--m:#ff4d4d" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span><span class="nm">Sport</span><br><span class="sub">Quick throttle</span></span><span class="km"><b data-km>—</b><span>km</span></span></button>
+                <button class="mode" data-mode="hyper" data-wh="49" style="--m:#a855f7" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h4l2-6 4 12 2-6h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span class="nm">Hyper</span><br><span class="sub">Full power</span></span><span class="km"><b data-km>—</b><span>km</span></span></button>
+              </div>
+            </div>
+            <aside class="exp">
+              <div class="lab">Expected Range · <span id="exp-mode">Normal</span></div>
+              <div class="big"><span id="exp-km">91</span> <small>km</small></div>
+              <div class="sub">at 64% · from your real riding, not the IDC claim</div>
+            </aside>
+          </div>
+          <div class="telemetry">
+            <div class="tcell"><div class="th"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="15" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M19 11h2v3h-2" stroke="currentColor" stroke-width="1.8"/></svg> Battery</div><div class="tv soc" data-soc="64">64%</div><div class="tsub" id="md-batt-sub">—</div></div>
+            <div class="tcell"><div class="th"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4l3 2M12 4v1m0 14v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Motor</div><div class="tv" id="md-motor">Ready</div><div class="tsub" id="md-motor-sub">—</div></div>
+            <div class="tcell"><div class="th"><svg viewBox="0 0 24 24" fill="none"><path d="M4 18 10 10l4 4 6-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Efficiency</div><div class="tv" id="md-eff">—</div><div class="tsub">Wh/km</div></div>
+            <div class="tcell"><div class="th"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 1 2.3 5.6M4 12V7m0 5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Regen today</div><div class="tv" style="color:var(--d-regen)" id="md-regen">—</div><div class="tsub">recovered</div></div>
+            <div class="tcell"><div class="th"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19 19 5M8 5h11v11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Top speed</div><div class="tv" id="md-top">—</div><div class="tsub">today</div></div>
+            <div class="tcell"><div class="th"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><path d="M12 12 8.5 8.5M12 12h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Avg speed</div><div class="tv" id="md-avg">—</div><div class="tsub">today</div></div>
+          </div>
+          <div class="stats">
+            <div class="sh"><span class="t">Today's Ride Stats · Distance Travelled</span><span class="d" id="md-dist-total">—</span></div>
+            <div class="segbar" id="md-segbar"><i style="width:0;background:#2fd98a"></i><i style="width:0;background:#3b82f6"></i><i style="width:0;background:#ff4d4d"></i><i style="width:0;background:#a855f7"></i></div>
+            <div class="modegrid">
+              <div class="mstat"><div class="ml" style="color:#2fd98a">ECO</div><div class="mv" id="md-d-eco">—</div></div>
+              <div class="mstat"><div class="ml" style="color:#3b82f6">NORMAL</div><div class="mv" id="md-d-normal">—</div></div>
+              <div class="mstat"><div class="ml" style="color:#ff4d4d">SPORT</div><div class="mv" id="md-d-sport">—</div></div>
+              <div class="mstat"><div class="ml" style="color:#a855f7">HYPER</div><div class="mv" id="md-d-hyper">—</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== APPS ===== -->
+      <div class="screen" id="s-apps" hidden>
+        <div class="statusbar"><span class="sb-chip">Apps</span>
+          <span class="sb-r"><svg class="sb-ic" viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sb-chip soc" data-soc="64">64%</span><span class="sb-chip">8:39</span></span></div>
+        <div class="launch">
+          <div class="lapp" data-launch="aa"><span class="ico" style="background:linear-gradient(160deg,#1f6f3f,#0f3d22)"><svg viewBox="0 0 24 24" fill="none"><path d="M4 18 9.2 7.2a3.1 3.1 0 0 1 5.6 0L20 18" stroke="#8ff0b0" stroke-width="2" stroke-linecap="round"/><circle cx="8.3" cy="14" r="1.4" fill="#8ff0b0"/><circle cx="15.7" cy="14" r="1.4" fill="#8ff0b0"/></svg></span><span class="lbl">Android Auto</span></div>
+          <div class="lapp" data-launch="carplay"><span class="ico" style="background:linear-gradient(160deg,#2a2f38,#12151b)"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="4" stroke="#dfe6f0" stroke-width="1.8"/><path d="M8.5 15c.7-2.6 2-3.9 3.5-3.9S14.8 12.4 15.5 15" stroke="#dfe6f0" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="lbl">CarPlay</span></div>
+          
+          <div class="lapp" data-go="settings"><span class="ico" style="background:linear-gradient(160deg,#6b7280,#363b44)"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke="#fff" stroke-width="1.8"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="lbl">Settings</span></div>
+        </div>
+      </div>
+
+      <!-- Maps / navigation page removed -->
+
+
+      <!-- ===== CHARGE (detailed) ===== -->
+      <div class="screen" id="s-charge" hidden>
+        <div class="statusbar"><span class="sb-chip" style="color:var(--d-acc)">Charging · Portable 5A</span>
+          <span class="sb-r"><svg class="sb-ic" viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sb-chip">8:39</span></span></div>
+        <div class="charge">
+          <div class="cleft">
+            <div class="cdial">
+              <svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="94" fill="none" stroke="var(--d-line)" stroke-width="12"/><circle id="ch-ring" cx="110" cy="110" r="94" fill="none" stroke="var(--d-acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="590" stroke-dashoffset="384" transform="rotate(-90 110 110)"/></svg>
+              <div class="ctr"><div class="pc soc" data-soc="35">35%</div><div class="st" id="ch-st">⚡ Charging</div></div>
+            </div>
+            <div class="ctag"><span>Target 100%</span><span>Smart charge on</span></div>
+          </div>
+          <div class="cgrid">
+            <div class="cx"><div class="k">Charge rate</div><div class="v acc" id="ch-rate">—</div></div>
+            <div class="cx"><div class="k">Pack voltage</div><div class="v" id="ch-volt">—</div></div>
+            <div class="cx"><div class="k">Current</div><div class="v" id="ch-curr">—</div></div>
+            <div class="cx"><div class="k">Battery temp</div><div class="v good" id="ch-temp">—</div></div>
+            <div class="cx"><div class="k">Energy added</div><div class="v" id="ch-energy">—</div></div>
+            <div class="cx"><div class="k">Added range</div><div class="v mode" id="ch-added">—</div></div>
+            <div class="cx"><div class="k">To 80%</div><div class="v" id="ch-to80">—</div></div>
+            <div class="cx"><div class="k">To 100%</div><div class="v" id="ch-to100">—</div></div>
+            <div class="cx"><div class="k">80% by</div><div class="v acc" id="ch-by80">—</div></div>
+            <div class="cx"><div class="k">100% by</div><div class="v acc" id="ch-by100">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SETTINGS (mirrors S1Mods v1.6) ===== -->
+      <div class="screen" id="s-settings" hidden>
+        <div class="statusbar"><span class="sb-chip">Settings · S1Mods 1.6</span>
+          <span class="sb-r"><svg class="sb-ic" viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span class="sb-chip soc" data-soc="64">64%</span><span class="sb-chip">8:39</span></span></div>
+        <div class="settings">
+          <div class="setrail" id="setrail">
+            <button class="setcat" data-pane="connect" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12.5a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Connection</button>
+            <button class="setcat" data-pane="system" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> System &amp; Vehicle</button>
+            <button class="setcat" data-pane="display" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Display &amp; Theme</button>
+            <button class="setcat" data-pane="mods" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg> Apps &amp; Mods</button>
+            <button class="setcat" data-pane="diag" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M7 9l3 3-3 3M12 15h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Diagnostics &amp; Shell</button>
+            <button class="setcat" data-pane="about" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> About</button>
+          </div>
+
+          <div class="setpane" data-pane="connect">
+            <h4>Connection</h4><div class="psub">Wi-Fi, Bluetooth &amp; vehicle link — tap a row to manage</div>
+            <div class="setrow"><span class="k">Vehicle</span><span class="v good">Connected · fe80::…1842</span></div>
+            <div class="setrow" id="row-wifi"><span class="k">Wi-Fi</span><span class="v acc" id="set-wifi">Open settings &rsaquo;</span></div>
+            <div class="setrow" id="row-bt"><span class="k">Bluetooth</span><span class="v acc" id="set-bt">Open settings &rsaquo;</span></div>
+            <div class="setrow"><span class="k">Diagnostics port 50005</span><span class="v good">Online</span></div>
+            <div class="setrow"><span class="k">Auto Scan (IPv6 + hotspot)</span><span class="chipbtn">Scan</span></div>
+            <div class="setrow"><span class="k">Manual connect (IP / MAC)</span><span class="chipbtn">Enter</span></div>
+            <div class="setrow"><span class="k">1-Click Automated Setup</span><span class="chipbtn">Install Mod</span></div>
+          </div>
+          <div class="setpane" data-pane="system" hidden>
+            <h4>System &amp; Vehicle</h4><div class="psub">Live range &amp; device info</div>
+            <div class="setrow"><span class="k">True range · last 5 km</span><span class="v good" id="sys-truerange">—</span></div>
+            <div class="setrow"><span class="k">Real efficiency</span><span class="v" id="sys-whkm">—</span></div>
+            <div class="setrow"><span class="k">Battery</span><span class="v" id="sys-batt">—</span></div>
+            <div class="setrow"><span class="k">Odometer</span><span class="v" id="sys-odo">—</span></div>
+            <div class="setrow"><span class="k">Model</span><span class="v" id="sys-model">Ola S1 Pro · Gen 3</span></div>
+            <div class="setrow"><span class="k">MoveOS Build</span><span class="v acc" id="sys-moveos">5.6.4</span></div>
+            <div class="setrow"><span class="k">Android</span><span class="v" id="sys-android">13</span></div>
+            <div class="setrow"><span class="k">All Android settings</span><span class="chipbtn" id="btn-sys">Open</span></div>
+            <div class="setrow"><span class="k">Date &amp; time</span><span class="chipbtn" id="btn-date">Open</span></div>
+            <div class="setrow"><span class="k">App info &amp; permissions</span><span class="chipbtn" id="btn-appinfo">Open</span></div>
+          </div>
+          <div class="setpane" data-pane="display" hidden>
+            <h4>Display &amp; Theme</h4><div class="psub">Long-press the Home screen to change theme too</div>
+            <div class="themechips" id="settings-themechips">
+              <button class="tchip" data-skin="obsidian" aria-pressed="true"><span class="d sw-obsidian"></span>Obsidian</button>
+              <button class="tchip" data-skin="ember" aria-pressed="false"><span class="d sw-ember"></span>Ember</button>
+              <button class="tchip" data-skin="nebula" aria-pressed="false"><span class="d sw-nebula"></span>Nebula</button>
+              <button class="tchip" data-skin="jade" aria-pressed="false"><span class="d sw-jade"></span>Jade</button>
+            </div>
+            <div class="srow"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="range" min="0" max="100" value="100" aria-label="Brightness" id="set-bri"><output>100%</output></div>
+            <div class="srow"><svg viewBox="0 0 24 24" fill="none"><path d="M4 9v6h4l5 4V5L8 9H4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a4 4 0 0 1 0 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="range" min="0" max="100" value="87" aria-label="Volume" id="set-vol"><output>87%</output></div>
+            <div class="setrow"><span class="k">Adaptive brightness</span><span class="sw" id="set-adaptive" aria-pressed="true" role="switch"></span></div>
+            <div class="setrow"><span class="k">Auto dark at dusk</span><span class="sw" aria-pressed="true" role="switch"></span></div>
+            <div class="setrow"><span class="k">Turn-signal sound</span><span class="sw" aria-pressed="false" role="switch"></span></div>
+          </div>
+          <div class="setpane" data-pane="mods" hidden>
+            <h4>Apps &amp; Mods</h4><div class="psub">Bundled &amp; online catalog · install / uninstall</div>
+            <div class="setrow"><span class="k">SmartBall · overlay nav</span><span class="sw" aria-pressed="true" role="switch"></span></div>
+            <div class="setrow"><span class="k">Music Mod</span><span class="sw" aria-pressed="true" role="switch"></span></div>
+            <div class="setrow"><span class="k">Android Auto</span><span class="sw" aria-pressed="true" role="switch"></span></div>
+            <div class="setrow"><span class="k">OpenPlay · CarPlay (18.2 MB)</span><span class="sw" aria-pressed="false" role="switch"></span></div>
+            <div class="setrow"><span class="k">Firefox Focus · High RAM</span><span class="sw" aria-pressed="false" role="switch"></span></div>
+            <div class="setrow"><span class="k">Custom APK sideload</span><span class="chipbtn">Pick file</span></div>
+          </div>
+          <div class="setpane" data-pane="diag" hidden>
+            <h4>Diagnostics &amp; Shell</h4><div class="psub">Root console · uid 0 over gRPC 50005</div>
+            <div class="setrow"><span class="k">Live RAM free</span><span class="v good">212 MB</span></div>
+            <div class="setrow"><span class="k">Wireless ADB · 5555</span><span class="sw" aria-pressed="true" role="switch"></span></div>
+            <div class="presetgrid">
+              <span class="preset"><b>$</b> id -u</span><span class="preset"><b>$</b> getprop ro.product.model</span>
+              <span class="preset"><b>$</b> ...scootermode</span><span class="preset"><b>$</b> cat /proc/meminfo</span>
+              <span class="preset"><b>$</b> df -h /data</span><span class="preset"><b>$</b> dumpsys battery</span>
+            </div>
+            <div class="riskbar"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Root shell runs as uid 0 — I understand and accept the risk</div>
+          </div>
+          <div class="setpane" data-pane="about" hidden>
+            <h4>About</h4><div class="psub">S1Mods v1.6 · by Anand (@asjohn720)</div>
+            <div class="setrow"><span class="k">App version</span><span class="v">1.6</span></div>
+            <div class="setrow"><span class="k">License</span><span class="v">GPLv3 · unofficial</span></div>
+            <div class="setrow"><span class="k">Check for updates</span><span class="chipbtn">Check</span></div>
+            <div class="socials"><a>GitHub</a><a>X</a><a>Instagram</a></div>
+            <div class="psub" style="margin-top:calc(1.2 * 7.68px)">Not affiliated with Ola Electric. "Ola" &amp; "MoveOS" are trademarks of their owner; used descriptively.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== LOCK (detailed, no pulldown) ===== -->
+      <div class="screen" id="s-lock" hidden>
+        <div class="lock">
+          <div>
+            <div class="clk">8:39</div>
+            <div class="dt">Sunday · 29 Nov 2026</div>
+            <div class="greet">Good evening, Avnish</div>
+            <div class="cst" id="lk-cst"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg> <span id="lk-cstx">—</span></div>
+            <div class="linfo">
+              <div class="li"><div class="k">Range</div><div class="v" id="lk-range">—</div></div>
+              <div class="li"><div class="k">Battery</div><div class="v" id="lk-batt">—</div></div>
+            </div>
+            <div class="notif" id="lk-warn" style="display:none"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> <span></span></div>
+          </div>
+          <div class="padwrap">
+            <div class="pl">Enter passcode</div>
+            <div class="pad">
+              <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+              <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button style="opacity:.5">✕</button><button>0</button><button>↵</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-toast" id="app-toast"></div>
+    </div><!-- /cluster -->
+  </section>
+
+  <div class="notes">
+    <article class="note"><h3><span class="n">1</span>Calmer Home</h3><p>Shorter, even tiles grouped around the dial. The <b>Power</b> meter now eases smoothly (regen left/green, discharge right/ember) and the battery is colourful only across the <b>usable</b> charge, grey behind it.</p></article>
+    <article class="note"><h3><span class="n">2</span>Change theme anywhere</h3><p><b>Long-press the Home screen</b> to pop the theme picker, or switch it in <b>Settings → Display &amp; Theme</b>. Obsidian, Ember, Solar — every screen re-skins live.</p></article>
+    <article class="note"><h3><span class="n">3</span>Fuller Charging &amp; Lock</h3><p>Charging now shows rate, voltage, current, temp, energy added, cycles and health. The Lock screen adds range-at-full, odometer, last ride and notifications — and its <b>pull-down is disabled</b>.</p></article>
+    <article class="note"><h3><span class="n">4</span>Real S1Mods features</h3><p>Settings mirrors <b>S1Mods v1.6</b> exactly — Connection (auto-scan / manual / 1-click), System info, Tools shortcuts, Apps &amp; Mods (incl. OpenPlay, Firefox Focus), and the Diagnostics shell with its real presets. The tool itself is unchanged; this is only its theme.</p></article>
+  </div>
+
+  <p class="foot">Interactive concept — long-press Home for themes, tap the dial to ride, pull the top handle for Control Center, open Settings. This is a <b>visual theme</b> over S1Mods v1.6; it doesn't alter the tool. Values (power, temps, RAM, range) are illustrative placeholders a shipping build reads from the diagnostics channel. Not affiliated with Ola Electric; "Android Auto", "CarPlay", "Firefox", "Ather", "Mahindra" are their owners' marks, referenced descriptively.</p>
+</div>
+
+<script>
+(function(){
+  var cluster=document.getElementById('cluster');
+  var MODE_COLOR={eco:'#2fd98a',normal:'#3b82f6',sport:'#ff4d4d',hyper:'#a855f7'};
+  var MODE_WH={eco:21,normal:28,sport:38,hyper:49};
+  var MODE_LABEL={eco:'ECO',normal:'NORMAL',sport:'SPORT',hyper:'HYPER'};
+  var USABLE_WH=4000, SOC=0.64, mode='normal';
+  var rm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  /* ===== Pulse data layer — design unchanged; only the data SOURCE is new =====
+     Every live value is read from window.VehicleData and painted into the user's
+     own DOM. Phase 2: the OpenDash engine calls OpenDashBridge.update({...}) with
+     real telemetry; Phase 1: the simulator at the bottom calls it instead.
+     Field names follow docs/opendash-data-contract.md.
+     Power sign follows the Pulse design: negative = discharge, positive = regen. */
+  var V=window.VehicleData={speed:0,gearState:'PARK',revDir:'back',mode:'normal',soc:64,powerKw:0,rangeNow:91,odometer:'9 641',tripA:'32 km',tripDist:'14.2',tripTime:'31 min',tripAvg:'27 km/h',leftInd:false,rightInd:false,sideStand:false,drl:false};
+  var BR=window.OpenDashBridge={live:false,update:function(p){if(p){for(var k in p)V[k]=p[k];if(p.mode!==undefined&&p.mode!==BR._m&&typeof applyMode==='function'){BR._m=p.mode;applyMode(p.mode);}if(p.beam!==undefined&&typeof paintHl==='function'){hlState=(p.beam|0);paintHl();}if(p.trunkOpen!==undefined&&p.trunkOpen!==BR._trunk&&typeof setTrunkUI==='function'){BR._trunk=p.trunkOpen;setTrunkUI(p.trunkOpen,true);}}BR.live=true;render();}};
+  function $id(i){return document.getElementById(i);}
+  var STAND_SVG='<svg viewBox="263 168 901 1614" aria-label="Side stand down" preserveAspectRatio="xMidYMid meet"><g transform="translate(0,2000) scale(0.1,-0.1)" fill="currentColor" stroke="none"> <path d="M3264 18081 c-169 -27 -267 -97 -331 -238 -38 -84 -45 -283 -14 -397 65 -235 204 -373 527 -523 213 -99 405 -153 546 -153 66 0 66 0 96 -40 59 -81 131 -150 155 -150 15 0 32 -13 50 -37 15 -21 114 -155 220 -298 106 -143 211 -285 233 -315 65 -89 78 -136 68 -256 -5 -62 -10 -84 -21 -84 -36 0 -60 -46 -77 -146 -10 -54 -19 -109 -21 -120 -4 -18 -13 -22 -64 -26 -75 -5 -108 -28 -134 -89 -23 -53 -29 -56 -74 -34 -16 8 -88 24 -159 35 -395 59 -544 83 -686 105 -149 24 -159 24 -198 9 -127 -51 -162 -279 -57 -371 29 -25 49 -31 182 -51 83 -13 178 -27 211 -32 34 -6 181 -10 327 -10 146 0 272 -3 281 -6 10 -4 16 -18 16 -36 0 -31 0 -31 -127 -24 -256 14 -685 3 -1003 -23 -53 -5 -105 -5 -118 0 -37 14 -120 10 -153 -6 -61 -32 -87 -117 -53 -175 24 -40 65 -60 124 -60 57 0 81 10 123 48 25 24 37 26 200 38 480 36 729 37 1000 6 58 -7 58 -7 76 -60 31 -91 87 -132 214 -158 98 -20 322 -61 437 -79 191 -31 306 -59 362 -86 69 -35 164 -122 267 -245 158 -189 281 -269 545 -358 349 -117 858 -176 1107 -128 123 24 201 53 322 123 125 72 236 108 339 110 81 1 136 -8 468 -76 282 -59 398 -69 463 -41 18 7 51 34 75 60 42 46 59 54 78 37 5 -5 52 -21 104 -36 169 -48 369 -125 653 -251 358 -160 353 -157 376 -202 45 -88 138 -125 209 -82 126 77 71 232 -89 249 -46 5 -88 19 -149 51 -250 127 -755 334 -963 394 -55 16 -57 18 -51 44 4 15 8 29 10 31 1 1 90 -27 196 -64 370 -128 659 -203 739 -192 108 14 184 200 131 320 -30 68 -65 80 -467 167 -55 11 -127 27 -160 35 -33 8 -112 26 -175 39 -301 64 -267 51 -275 102 -8 55 -48 104 -111 133 -24 12 -42 25 -40 30 14 21 46 226 41 252 -4 15 -15 31 -26 34 -23 8 -23 6 1 82 44 142 63 161 330 343 225 154 385 265 419 291 13 11 39 19 58 19 41 0 54 6 163 80 86 58 86 58 112 39 69 -50 288 -62 529 -29 331 45 504 135 626 327 191 301 156 591 -86 713 -222 111 -700 135 -920 46 -209 -85 -344 -244 -401 -471 -28 -113 -24 -207 15 -314 27 -74 27 -74 7 -90 -11 -9 -46 -37 -79 -64 -55 -44 -75 -69 -85 -106 -3 -8 -37 -35 -76 -60 -236 -150 -610 -412 -646 -452 -50 -56 -88 -131 -113 -223 -10 -38 -22 -70 -28 -71 -5 -2 -22 -6 -37 -9 -34 -8 -55 -46 -93 -169 -15 -48 -30 -89 -34 -91 -5 -3 -57 9 -284 69 -38 10 -103 30 -145 44 -74 25 -77 28 -94 71 -89 231 -123 293 -209 379 -175 175 -604 323 -1189 412 -216 33 -567 33 -695 1 -171 -43 -245 -89 -395 -242 -105 -107 -105 -107 -240 -94 -74 7 -181 20 -237 28 -57 9 -122 16 -144 16 -42 0 -42 0 -37 123 6 143 1 168 -34 184 -25 13 -25 13 -20 125 5 129 -15 220 -65 294 -35 50 -283 373 -422 547 -85 107 -104 138 -106 167 -1 25 -19 63 -54 117 -28 44 -51 83 -51 87 0 4 22 36 49 71 85 110 116 222 109 389 -15 332 -205 533 -622 657 -190 56 -437 87 -552 70z"/> <path d="M5653 13649 c-122 -18 -296 -69 -406 -119 -271 -122 -469 -329 -679 -710 -62 -112 -318 -632 -318 -646 0 -2 -18 -41 -39 -86 -69 -148 -151 -327 -151 -331 0 -3 -18 -43 -39 -89 -21 -45 -69 -155 -106 -243 -37 -88 -73 -173 -81 -190 -26 -60 -223 -562 -258 -660 -21 -55 -42 -111 -48 -125 -12 -30 -85 -244 -121 -355 -83 -262 -146 -558 -167 -790 -5 -60 -15 -159 -21 -220 -7 -67 -12 -389 -14 -818 -2 -389 -6 -745 -10 -790 -8 -95 -44 -386 -50 -404 -2 -7 -13 -68 -24 -135 -11 -68 -36 -202 -55 -298 -19 -96 -37 -206 -41 -245 -28 -301 161 -689 455 -937 64 -54 195 -148 206 -148 3 0 20 -11 38 -25 33 -25 33 -25 19 -93 -22 -104 -19 -240 8 -297 69 -147 264 -145 314 4 16 49 16 49 61 35 25 -7 73 -27 107 -43 34 -16 72 -32 85 -36 27 -8 27 -10 1 -110 -11 -44 -34 -134 -50 -200 -16 -66 -34 -138 -40 -160 -5 -22 -51 -200 -101 -395 -50 -195 -96 -382 -103 -415 -7 -33 -17 -78 -23 -100 -74 -272 -88 -517 -37 -660 87 -248 313 -395 605 -395 273 0 451 126 585 413 82 178 258 794 394 1382 10 44 40 172 66 285 26 113 54 235 63 273 15 67 15 67 139 67 92 0 123 -3 123 -12 -1 -7 -10 -49 -21 -93 -57 -225 -62 -279 -30 -331 55 -91 192 -104 274 -26 50 47 71 99 150 367 23 80 23 80 113 87 89 7 250 46 354 87 51 20 56 20 65 5 6 -10 22 -32 38 -49 15 -18 27 -36 27 -39 0 -4 62 -91 138 -195 75 -103 157 -217 182 -252 25 -34 59 -81 76 -104 54 -72 253 -363 478 -700 513 -768 507 -758 541 -883 22 -78 73 -133 148 -159 42 -15 83 -18 215 -18 164 0 164 0 193 33 61 68 32 129 -135 285 -98 92 -122 120 -159 190 -48 90 -244 448 -313 569 -24 43 -44 79 -44 82 0 2 -47 88 -105 191 -58 103 -105 190 -105 193 0 3 -20 39 -44 81 -39 69 -215 389 -311 566 -21 39 -67 123 -101 187 -35 65 -93 167 -129 227 l-65 109 103 104 c157 159 191 235 257 578 93 479 150 685 327 1175 105 291 213 609 273 805 17 58 38 123 45 145 14 39 37 124 75 270 31 122 79 367 90 465 30 272 33 335 32 695 -1 209 -6 450 -11 535 -6 85 -17 272 -25 415 -25 412 -70 933 -111 1265 -9 69 -22 177 -30 240 -52 424 -91 581 -196 795 -112 230 -255 382 -495 528 -89 54 -355 167 -393 167 -16 0 -33 -24 -76 -109 -77 -151 -103 -184 -170 -216 -83 -41 -163 -43 -360 -11 -519 85 -592 104 -663 177 -48 49 -73 114 -88 224 -26 186 -13 170 -134 171 -58 1 -133 -2 -167 -7z m-209 -5058 c563 -79 1019 -194 1284 -323 103 -50 103 -50 96 -82 -3 -17 -12 -43 -20 -57 -7 -14 -25 -77 -39 -140 -77 -331 -98 -411 -109 -414 -61 -18 -60 -19 -104 73 -173 358 -616 587 -1102 569 -263 -10 -456 -84 -648 -249 -83 -70 -83 -70 -103 -49 -21 23 -21 24 51 341 31 136 41 194 38 226 -1 16 -1 50 0 76 2 43 4 47 30 51 70 13 482 -2 626 -22z m-1015 -138 c-1 -56 -12 -121 -53 -298 -20 -88 -46 -203 -56 -255 -11 -52 -33 -156 -50 -230 -17 -74 -32 -156 -32 -182 -1 -45 -3 -48 -27 -48 -54 0 -84 -37 -108 -129 -58 -229 -58 -281 -1 -281 35 0 35 -8 3 -130 -20 -80 -114 -494 -164 -720 -11 -52 -32 -149 -46 -215 -15 -66 -34 -157 -43 -203 -11 -56 -20 -81 -28 -78 -7 3 -29 8 -49 12 -44 8 -72 43 -138 172 -93 181 -126 330 -127 562 0 392 162 1023 370 1436 129 256 297 467 457 573 43 28 81 51 85 51 4 0 8 -17 7 -37z m2781 -643 c82 -163 123 -336 140 -593 12 -170 2 -475 -20 -612 -5 -33 -16 -105 -25 -160 -24 -159 -96 -447 -116 -469 -5 -6 -9 -16 -9 -24 0 -8 -20 -58 -46 -111 -110 -234 -273 -413 -505 -556 -84 -52 -86 -52 -132 -25 -33 19 -34 23 -26 53 43 155 63 230 74 277 18 76 92 374 109 435 21 75 56 221 72 295 21 96 30 113 58 106 53 -13 67 15 121 256 20 86 13 123 -30 156 -15 12 -20 23 -15 33 4 8 15 48 24 89 15 69 69 298 116 495 11 44 33 143 50 219 26 115 37 146 61 173 16 19 29 44 29 56 1 22 1 22 16 2 9 -11 33 -54 54 -95z m-2504 -1000 c114 0 114 0 107 -27 -4 -16 -7 -39 -6 -53 0 -14 2 -43 3 -65 2 -22 -7 -71 -19 -110 -44 -142 -81 -278 -190 -690 -22 -82 -43 -159 -46 -171 -8 -27 -90 -44 -213 -44 -105 0 -101 -5 -77 95 8 33 26 110 40 170 13 61 34 151 45 200 12 50 30 133 41 185 12 52 30 136 40 185 11 50 26 121 34 158 8 37 23 79 35 94 11 14 20 33 20 43 0 19 38 41 58 34 8 -2 65 -4 128 -4z m1598 -374 c41 -12 41 -12 37 -72 -2 -32 -7 -61 -11 -64 -5 -3 -23 -57 -40 -120 -17 -63 -39 -146 -49 -185 -11 -38 -40 -151 -65 -250 -26 -99 -53 -202 -61 -230 -8 -27 -17 -67 -21 -88 -3 -20 -10 -39 -14 -42 -8 -5 -236 68 -246 78 -3 2 17 112 45 243 59 284 96 494 111 623 6 51 17 106 25 122 8 15 15 35 15 43 0 8 5 27 12 41 11 25 11 25 116 -31 58 -31 124 -62 146 -68z"/> </g></svg>';
+  var RING_TOP=127,_ringPeak=127;  // km/h for a full ring. Default = S1 Pro Gen3 top; R/Pro+ differ. Auto-extends if a higher speed is ever seen so the ring never overflows.
+  function ringOffset(){var s=(V.speed||0);if(s>_ringPeak)_ringPeak=s;var f=Math.max(0.01,Math.min(1,s/Math.max(RING_TOP,_ringPeak)));return 452*(1-f);}  // 1% at rest, climbs with speed, full at top speed (452 = arc length)
+  function renderDial(){var g=$id('dial-gear'),st=$id('dial-state'),arc=$id('dialarc'),hint=$id('dial-hint'),hc=$id('home-mode-chip'),dl=$id('dial'),rev=V.gearState==='REVERSE';if(V.sideStand){dl.classList.remove('rback','rfwd');g.classList.remove('spd');g.classList.add('stand');g.innerHTML=STAND_SVG;st.classList.remove('sm');st.textContent='';hint.textContent='Side stand up to ride';arc.setAttribute('stroke-dashoffset',String(ringOffset()));if(hc)hc.textContent=MODE_LABEL[V.mode]+' \u00b7 Stand down';return;}g.classList.remove('stand');dl.classList.toggle('rback',rev&&V.revDir==='back');dl.classList.toggle('rfwd',rev&&V.revDir==='fwd');g.classList.toggle('spd',V.gearState!=='PARK');st.classList.toggle('sm',V.gearState==='CRUISE'||rev);if(V.gearState==='PARK'){g.innerHTML='P';st.textContent='PARKED';hint.textContent='Side-stand up to ride';arc.setAttribute('stroke-dashoffset',String(ringOffset()));if(hc)hc.textContent=MODE_LABEL[V.mode]+' \u00b7 Ready';return;}g.innerHTML=Math.round(V.speed)+'<u>KM/H</u>';arc.setAttribute('stroke-dashoffset',String(ringOffset()));if(V.gearState==='DRIVE'){st.textContent=MODE_LABEL[V.mode];hint.textContent='';if(hc)hc.textContent=MODE_LABEL[V.mode]+' \u00b7 Riding';}else if(V.gearState==='CRUISE'){st.textContent='CRUISE ACTIVE';hint.textContent='';if(hc)hc.textContent=MODE_LABEL[V.mode]+' \u00b7 Cruise';}else{st.textContent='REVERSE';hint.textContent='';if(hc)hc.textContent='REVERSE';}}
+  var PEAK_KW=11;  // peak motor power for the gauge full-scale: S1 Pro/R ~11 kW, Pro+ ~13; set per model (the vehicle doesn't broadcast its rating). Auto-extends if exceeded.
+  function renderPower(){var pw=$id('pw'),pf=$id('pfill'),kw=V.powerKw,max=Math.max(PEAK_KW,Math.abs(kw)),pct=Math.min(Math.abs(kw)/max,1)*50;
+    if(Math.abs(kw)<0.1){pf.style.width='0%';pw.style.color='var(--d-ink-3)';pw.textContent='0.0';return;}   // idle: neutral grey, no sign, empty bar
+    if(kw<0){pf.style.left='50%';pf.style.right='auto';pf.style.background='var(--d-dis)';pw.style.color='var(--d-dis)';pw.textContent=Math.abs(kw).toFixed(1);}
+    else{pf.style.right='50%';pf.style.left='auto';pf.style.background='var(--d-regen)';pw.style.color='var(--d-regen)';pw.textContent=kw.toFixed(1);}
+    pf.style.width=pct+'%';}
+  function setTx(i,x){var e=$id(i);if(e!=null)e.textContent=(x===null||x===undefined||x==='')?'\u2014':x;}
+  function renderData(){[].slice.call(document.querySelectorAll('#s-home .soc')).forEach(function(el){el.textContent=V.soc+'%';el.style.color=socColor(V.soc);});var bf=document.querySelector('#s-home .batt .fill');if(bf)bf.style.width=V.soc+'%';setTx('pulse-range',V.rangeNow);setTx('pulse-odo',V.odometer);var tl=$id('tt-left'),tr=$id('tt-right');if(tl)tl.classList.toggle('on',V.leftInd);if(tr)tr.classList.toggle('on',V.rightInd);var sd=$id('sb-drl');if(sd)sd.style.display=V.drl?'block':'none';cluster.classList.toggle('is-moving',V.speed>2);if(typeof paintHl==='function')paintHl();}
+  function render(){renderDial();renderPower();renderData();if(window.PulseExtra)window.PulseExtra();}
+  window.PulseRender=render;
+
+  // screens
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var screens={home:'s-home',modes:'s-modes',apps:'s-apps',charge:'s-charge',settings:'s-settings',lock:'s-lock'};
+  function show(name){
+    if(!screens[name])name='home';
+    window.__screen=name;
+    tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.screen===name);});
+    Object.keys(screens).forEach(function(k){document.getElementById(screens[k]).hidden=(k!==name);});
+    closeCC();closeTheme();if(typeof renderWarnings==='function')renderWarnings();   // recompute Home-only warning on screen change
+    cluster.classList.toggle('no-cc',name==='lock');if(name==='apps')renderApps(); // lock screen: no pulldown
+    if(name==='settings'&&typeof refreshConn==='function')refreshConn();   // live Wi-Fi/Bluetooth status
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.screen);});});
+
+  // skins (shared across top pills, settings chips, theme sheet)
+  var skinPills=[].slice.call(document.querySelectorAll('#skins .pill-btn'));
+  var themeOpts=[].slice.call(document.querySelectorAll('#ts-opts .ts-opt'));
+  var setChips=[].slice.call(document.querySelectorAll('#settings-themechips .tchip'));
+  function selectSkin(s){
+    cluster.dataset.skin=s;
+    skinPills.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.skin===s);});
+    themeOpts.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.skin===s);});
+    setChips.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.skin===s);});
+  }
+  skinPills.concat(themeOpts,setChips).forEach(function(b){b.addEventListener('click',function(){var s=b.dataset.skin;darkSkin=s;themeMode='dark';try{localStorage.setItem('pulseDarkSkin',s);localStorage.setItem('pulseTheme','dark');}catch(e){}selectSkin(s);if(typeof applyThemeMode==='function')applyThemeMode();if(b.classList.contains('ts-opt'))closeTheme();});});
+
+  // mode
+  var modePills=[].slice.call(document.querySelectorAll('#modepills .pill-btn'));
+  var modeRows=[].slice.call(document.querySelectorAll('#modelist .mode'));
+  function applyMode(m){
+    mode=m;V.mode=m;cluster.style.setProperty('--d-mode',MODE_COLOR[m]);cluster.dataset.mode=m;
+    modePills.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.mode===m);});
+    modeRows.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.mode===m);});
+    var energy=USABLE_WH*(V.soc/100);
+    document.getElementById('exp-mode').textContent=m.charAt(0).toUpperCase()+m.slice(1);
+    document.getElementById('exp-km').textContent=Math.round(energy/MODE_WH[m]);
+    modeRows.forEach(function(el){el.querySelector('[data-km]').textContent=Math.round(energy/(+el.dataset.wh));});
+    if(window.PulseRender)PulseRender();
+  }
+  modePills.forEach(function(b){b.addEventListener('click',function(){applyMode(b.dataset.mode);});});
+  modeRows.forEach(function(b){b.addEventListener('click',function(){applyMode(b.dataset.mode);});});
+
+  // control center
+  var grab=document.getElementById('grab'),scrim=document.getElementById('cc-scrim');
+  function closeCC(){cluster.classList.remove('cc-open');}
+  grab.addEventListener('click',function(){cluster.classList.toggle('cc-open');});
+  scrim.addEventListener('click',closeCC);
+  document.getElementById('cc-close').addEventListener('click',closeCC);
+  [].slice.call(document.querySelectorAll('.toggle')).forEach(function(t){t.addEventListener('click',function(){t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true');});});
+  document.getElementById('t-dark').addEventListener('click',function(){themeMode=(themeMode==='dark')?'light':(themeMode==='light')?'auto':'dark';try{localStorage.setItem('pulseTheme',themeMode);}catch(e){}applyThemeMode();});
+  [].slice.call(document.querySelectorAll('.seg')).forEach(function(seg){var b=[].slice.call(seg.querySelectorAll('button'));b.forEach(function(x){x.addEventListener('click',function(){b.forEach(function(y){y.setAttribute('aria-pressed',y===x);});});});});
+  [].slice.call(document.querySelectorAll('.srow input')).forEach(function(inp){var o=inp.parentNode.querySelector('output');inp.addEventListener('input',function(){o.textContent=inp.value+'%';});});
+
+  // theme sheet
+  var sheet=document.getElementById('themesheet');
+  function openTheme(){cluster.classList.add('theme-open');}
+  function closeTheme(){cluster.classList.remove('theme-open');}
+  sheet.addEventListener('click',function(e){if(e.target===sheet)closeTheme();});
+
+  // settings panes + switches
+  var cats=[].slice.call(document.querySelectorAll('#setrail .setcat'));
+  var panes=[].slice.call(document.querySelectorAll('.setpane'));
+  cats.forEach(function(c){c.addEventListener('click',function(){cats.forEach(function(x){x.setAttribute('aria-pressed',x===c);});panes.forEach(function(p){p.hidden=(p.dataset.pane!==c.dataset.pane);});});});
+  [].slice.call(document.querySelectorAll('.sw')).forEach(function(s){s.addEventListener('click',function(){s.setAttribute('aria-pressed',s.getAttribute('aria-pressed')!=='true');});});
+  // Wi-Fi / Bluetooth rows open the scooter's real Android panels (where you actually connect)
+  ['wifi','bt'].forEach(function(kind){var r=$id('row-'+kind);if(!r)return;r.style.cursor='pointer';
+    r.addEventListener('click',function(){var pn=window.PulseNative,fn=pn&&(kind==='wifi'?pn.openWifiPanel:pn.openBtPanel);
+      if(fn){try{fn.call(pn);}catch(e){}}else if(typeof toast==='function'){toast((kind==='wifi'?'Wi-Fi':'Bluetooth')+' settings open on the scooter');}});});
+
+  // trunk — tapping sends the real VOID_UNLOCK_SEAT command to the scooter (never while moving).
+  // Real open/closed state (INT_VEHICLE_TRUNK_STATUS: 2=open, 3=closed) also drives this via the bridge.
+  var trunkbtn=document.getElementById('trunkbtn'),trunkLabel=document.getElementById('trunk-label'),trunkToast=document.getElementById('trunk-toast'),toastTimer=null,trunkAutoTimer=null;
+  function setTrunkUI(open,fromVehicle){
+    cluster.classList.toggle('trunk-open',open);
+    trunkbtn.setAttribute('aria-pressed',open);
+    trunkLabel.textContent=open?'Trunk Opened':'Open Trunk';
+    clearTimeout(toastTimer);
+    if(open){trunkToast.classList.add('show');toastTimer=setTimeout(function(){trunkToast.classList.remove('show');},3000);}
+    else{trunkToast.classList.remove('show');}
+    // The real boot sensor (INT_VEHICLE_TRUNK_STATUS) clears this the moment the boot shuts.
+    // If we only lit it from a tap (no sensor confirmation yet), auto-clear so it can't stick on the dock.
+    clearTimeout(trunkAutoTimer);
+    if(open&&!fromVehicle){trunkAutoTimer=setTimeout(function(){setTrunkUI(false,true);},25000);}
+  }
+  trunkbtn.addEventListener('click',function(){
+    if(window.VehicleData&&(window.VehicleData.speed||0)>2){if(typeof toast==='function')toast('Stop the scooter to open the boot');return;}   // riding: warn only, never open the boot in motion
+    var open=!cluster.classList.contains('trunk-open');
+    if(open&&window.PulseNative&&window.PulseNative.openTrunk){try{window.PulseNative.openTrunk();}catch(e){}}
+    setTrunkUI(open,false);
+  });
+
+  // go targets
+  [].slice.call(document.querySelectorAll('[data-go]')).forEach(function(el){el.addEventListener('click',function(ev){ev.stopPropagation();var g=el.dataset.go;show(g==='aa'?'apps':g);});});
+
+  // swipe nav through Home → Apps → Ride Modes → Settings → Charging (swipe right goes back)
+  var SEQ=['home','apps','modes','settings','charge'];
+  function attachSwipe(id){
+    var el=document.getElementById(id);if(!el)return;
+    var sx=null,sy=null,moved=false,lp=null;
+    el.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;moved=false;if(id==='s-home'){lp=setTimeout(function(){if(!moved){openTheme();sx=null;}},520);}});
+    el.addEventListener('pointermove',function(e){if(sx!==null&&(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8)){moved=true;clearTimeout(lp);}});
+    el.addEventListener('pointerup',function(e){
+      clearTimeout(lp);if(sx===null)return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;
+      if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy))return;
+      var name=id.replace('s-',''),i=SEQ.indexOf(name);if(i<0)return;
+      if(dx<0){if(i<SEQ.length-1)show(SEQ[i+1]);}
+      else{if(i>0)show(SEQ[i-1]);}
+    });
+    el.addEventListener('pointercancel',function(){clearTimeout(lp);sx=null;});
+  }
+  ['s-home','s-apps','s-modes','s-settings','s-charge'].forEach(attachSwipe);
+
+  // tell-tales: turn indicators + one headlight icon (off / low / high)
+  var ttLeft=document.getElementById('tt-left'),ttRight=document.getElementById('tt-right'),ttHl=document.getElementById('tt-hl'),hlIco=document.getElementById('hl-ico');
+  if(ttLeft)ttLeft.addEventListener('click',function(){V.leftInd=!V.leftInd;render();});
+  if(ttRight)ttRight.addEventListener('click',function(){V.rightInd=!V.rightInd;render();});
+  var HL_LOW='<path d="M4 7h6a5 5 0 0 1 0 10H4z" fill="currentColor" opacity=".15"/><path d="M4 7h6a5 5 0 0 1 0 10H4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.8 9.4l4.7 1.9M13.8 12.5l4.7 1.9M13.8 15.6l3.5 1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
+  var HL_HIGH='<path d="M4 7h6a5 5 0 0 1 0 10H4z" fill="currentColor" opacity=".15"/><path d="M4 7h6a5 5 0 0 1 0 10H4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.8 9.6h4.8M13.8 12.5h4.8M13.8 15.4h4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
+  var hlState=1; // last known beam from the real BOOL_LOW/HIGH_BEAM channel: 0 off · 1 low · 2 high
+  function paintHl(){if(!ttHl)return;var parked=(!V.gearState||V.gearState==='PARK');var b=(V.beam!==undefined&&V.beam!==null)?(V.beam|0):hlState;if(!parked&&(!b||b<1))b=1;/* riding is never off — at least low beam (green) */ttHl.classList.remove('low','high');if(b===0){ttHl.style.opacity='.4';hlIco.innerHTML=HL_LOW;/* parked + lights off → dim grey */}else{ttHl.style.opacity='1';ttHl.classList.add(b===2?'high':'low');hlIco.innerHTML=(b===2?HL_HIGH:HL_LOW);}}
+  if(ttHl){paintHl();}  // reflects the REAL headlight only — the old manual tap-cycle (what looked random) is gone
+
+  // Gear, speed & direction come from vehicle data (or the simulator) — no tap-to-change-gear.
+
+  // ===== Phase-1 simulator: feeds VehicleData until real data arrives (BR.live) =====
+  var simT=0,pseq=[-2.3,-4.1,-1.2,2.5,1.4,-3.0,-5.2,2.1],psi=0,ptarget=-2.3;
+  setInterval(function(){psi=(psi+1)%pseq.length;},1600);
+  function simStep(){
+    if(!BR.live){
+      if(V.gearState==='PARK'){V.speed=0;ptarget=0;}
+      else{
+        var base=V.gearState==='CRUISE'?55:(V.gearState==='REVERSE'?6:42);
+        var amp=V.gearState==='CRUISE'?1.4:(V.gearState==='REVERSE'?1:6);
+        simT+=0.08;
+        V.speed=Math.max(0,base+Math.sin(simT)*amp+Math.sin(simT*0.4)*amp*0.6);
+        ptarget=pseq[psi];
+        if(V.speed>5&&Math.random()<0.004)V.soc=Math.max(0,V.soc-1);
+      }
+      V.powerKw+=(ptarget-V.powerKw)*0.08;
+      V.rangeNow=Math.round(USABLE_WH*(V.soc/100)/MODE_WH[V.mode]);
+      render();
+    }
+    if(!rm&&!BR.live)requestAnimationFrame(simStep);
+  }
+  render();  // paint once; no random auto-demo — the simulator or real data drive updates
+
+  // battery % colour follows the level, everywhere it appears
+  function socColor(p){var s=[[0,255,61,61],[34,255,159,26],[55,255,225,77],[78,122,226,122],[100,47,217,138]];if(p>=100)return 'rgb(47,217,138)';if(p<=0)return 'rgb(255,61,61)';for(var i=1;i<s.length;i++){if(p<=s[i][0]){var a=s[i-1],b=s[i],t=(p-a[0])/(b[0]-a[0]);return 'rgb('+Math.round(a[1]+(b[1]-a[1])*t)+','+Math.round(a[2]+(b[2]-a[2])*t)+','+Math.round(a[3]+(b[3]-a[3])*t)+')';}}return 'rgb(47,217,138)';}
+  [].slice.call(document.querySelectorAll('.soc')).forEach(function(el){el.style.color=socColor(+el.dataset.soc);});
+
+  // app launches: AA opens the installed Android Auto head-unit app; CarPlay opens OpenPlay (or installed projection app)
+  var appToast=document.getElementById('app-toast'),flashT=null;
+  function flash(txt){appToast.textContent=txt;appToast.classList.add('show');clearTimeout(flashT);flashT=setTimeout(function(){appToast.classList.remove('show');},1600);}
+  [].slice.call(document.querySelectorAll('[data-launch]')).forEach(function(el){el.addEventListener('click',function(ev){ev.stopPropagation();var isAA=el.dataset.launch==='aa';var label=isAA?'Android Auto':'OpenPlay \u00b7 CarPlay';var ok=false;try{if(window.PulseNative&&PulseNative.launchApp)ok=PulseNative.launchApp(isAA?'aa':'carplay');}catch(e){}flash(ok?('Opening '+label+'\u2026'):(window.PulseNative?(label+' not found'):('Opening '+label+'\u2026')));});});
+  [].slice.call(document.querySelectorAll('.lapp')).forEach(function(el){if(el.dataset.go||el.dataset.launch)return;el.addEventListener('click',function(){var l=el.querySelector('.lbl');flash('Opening '+(l?l.textContent:'app')+'…');});});
+  [].slice.call(document.querySelectorAll('.chipbtn')).forEach(function(b){b.addEventListener('click',function(){flash(b.textContent+' ✓');});});
+
+  // Apps page — on the scooter PulseNative.listApps() returns the real installed apps (label, pkg, icon).
+  function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  var GEAR_ICO='<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke="#fff" stroke-width="1.8"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  var FALLBACK_ICO='<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" stroke="#9fb0c8" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="#9fb0c8"/></svg>';
+  var appsDone=false;
+  function renderApps(){
+    var grid=document.querySelector('#s-apps .launch');if(!grid)return;
+    var list=[];try{if(window.PulseNative&&PulseNative.listApps)list=JSON.parse(PulseNative.listApps()||'[]');}catch(e){}
+    if(!list.length){if(window.PulseNative&&!appsDone)setTimeout(renderApps,700);return;}
+    appsDone=true;
+    var h='<div class="lapp" data-go="settings"><span class="ico" style="background:linear-gradient(160deg,#6b7280,#363b44)">'+GEAR_ICO+'</span><span class="lbl">Settings</span></div>';
+    list.forEach(function(a){var ic=a.icon?'<img src="'+a.icon+'" alt="">':FALLBACK_ICO;h+='<div class="lapp" data-pkg="'+escHtml(a.pkg)+'"><span class="ico'+(a.icon?' ico-img':'')+'">'+ic+'</span><span class="lbl">'+escHtml(a.label)+'</span></div>';});
+    grid.innerHTML=h;bindAppTiles(grid);
+  }
+  function bindAppTiles(grid){
+    [].slice.call(grid.querySelectorAll('.lapp')).forEach(function(el){
+      el.addEventListener('click',function(ev){ev.stopPropagation();
+        if(el.dataset.go){show(el.dataset.go);return;}
+        var pkg=el.dataset.pkg,l=el.querySelector('.lbl'),nm=l?l.textContent:'app',ok=false;
+        try{if(window.PulseNative&&PulseNative.launchPackage)ok=PulseNative.launchPackage(pkg);}catch(e){}
+        flash(ok?('Opening '+nm+'\u2026'):(window.PulseNative?(nm+' couldn\u2019t open'):('Opening '+nm+'\u2026')));
+      });
+    });
+  }
+  // ===================== v0.9 live screens, warnings, theme, brightness =====================
+  var PN=window.PulseNative;
+  function _q(s){return document.querySelector(s);}
+  function _qa(s){return [].slice.call(document.querySelectorAll(s));}
+  function setT(id,v){var e=$id(id);if(e)e.textContent=(v===null||v===undefined||v==='')?'\u2014':v;}
+  function numU(v,u){if(v===null||v===undefined||v==='')return '\u2014';var s=''+v;return /^-?[0-9.]+$/.test(s)?(s+(u?(' '+u):'')):s;}
+  function p2(n){return (n<10?'0':'')+n;}
+  var DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function hmap(d){var h=d.getHours();return {hm:(((h+11)%12)+1)+':'+p2(d.getMinutes()),ap:h<12?'AM':'PM',h:h};}
+  function tickClock(){var d=new Date(),t=hmap(d);
+    _qa('.sb-chip').forEach(function(el){var x=(el.textContent||'').trim();if(/^[0-9]{1,2}:[0-9]{2}$/.test(x))el.textContent=t.hm;});
+    var clk=_q('#s-lock .clk');if(clk)clk.textContent=t.hm;
+    var dt=_q('#s-lock .dt');if(dt)dt.textContent=DOW[d.getDay()]+' \u00b7 '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
+    var gr=_q('#s-lock .greet');if(gr)gr.textContent=(t.h<12?'Good morning':(t.h<17?'Good afternoon':'Good evening'))+(V.userName?(', '+V.userName):'');
+    var cc=_q('#cc .cchead span');if(cc)cc.textContent=t.hm+' '+t.ap+' \u00b7 '+DOW[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MON[d.getMonth()];}
+  function paintSocAll(){var s=V.soc;_qa('.soc').forEach(function(el){el.textContent=s+'%';el.style.color=socColor(s);});}
+  var trBuf=[];
+  function trueRange(){var odo=V.odoNum,soc=V.soc;
+    if(typeof odo==='number'&&odo>0){if(!trBuf.length||odo>trBuf[trBuf.length-1].o+0.05)trBuf.push({o:odo,s:soc});while(trBuf.length>2&&(odo-trBuf[0].o)>5)trBuf.shift();}
+    if(trBuf.length>=2){var a=trBuf[0],b=trBuf[trBuf.length-1],km=b.o-a.o,ds=a.s-b.s;if(km>=0.5&&ds>0){var wh=(ds/100*USABLE_WH)/km;if(wh>5&&wh<120){V._whkm=wh;return Math.round((soc/100*USABLE_WH)/wh);}}}
+    return null;}
+  function rngWh(wh){return Math.round((V.soc/100*USABLE_WH)/wh);}
+  function fmtHM(m){if(m===null||m===undefined||m<=0)return '\u2014';var h=Math.floor(m/60);return (h>0?(h+' h '):'')+p2(Math.round(m%60))+' m';}
+  function byTime(m){if(m===null||m===undefined||m<=0)return '\u2014';var d=new Date(Date.now()+m*60000),t=hmap(d);return t.hm+' '+t.ap;}
+  function renderCharge(){var on=!!V.charging,w=V.chargeW||0;
+    setT('ch-st',on?'\u26a1 Charging':(V.plugged?'Plugged in':'Not charging'));
+    var ring=$id('ch-ring');if(ring)ring.setAttribute('stroke-dashoffset',String(Math.round(590*(1-V.soc/100))));
+    setT('ch-rate',on?(w+' W'):'0 W');setT('ch-volt',numU(V.volt,'V'));
+    setT('ch-curr',(V.curr!==undefined&&V.curr!==null)?(Math.abs(V.curr).toFixed(1)+' A'):'\u2014');
+    setT('ch-temp',(V.battTemp!==undefined&&V.battTemp!==null)?(V.battTemp+'\u00b0C'):'\u2014');
+    var to100=(V.ttfMin!==undefined&&V.ttfMin!==null&&V.ttfMin>0)?V.ttfMin:null,to80=null;
+    if(on&&w>60){var r100=(1-V.soc/100)*USABLE_WH;if(to100===null)to100=Math.round(r100/w*60);var r80=(0.8-V.soc/100)*USABLE_WH;to80=r80>0?Math.round(r80/w*60):0;}
+    setT('ch-to80',on?fmtHM(to80):'\u2014');setT('ch-to100',on?fmtHM(to100):'\u2014');
+    setT('ch-by80',on?byTime(to80):'\u2014');setT('ch-by100',on?byTime(to100):'\u2014');
+    setT('ch-energy','\u2014');setT('ch-added','\u2014');}
+  function renderLock(){var on=!!V.charging,w=V.chargeW||0;
+    setT('lk-cstx',V.soc+'% \u00b7 '+(on?('Charging \u00b7 '+w+' W'):(V.plugged?'Plugged in':'On battery')));
+    setT('lk-range',(V.rangeNow!==undefined&&V.rangeNow!==null?V.rangeNow:'\u2014')+' km');
+    setT('lk-batt',V.soc+'%'+(on?' \u00b7 Charging':''));}
+  function battUsedToday(soc){   // SOC points used since local midnight; resets at 12AM
+    if(typeof soc!=='number'||isNaN(soc))return null;
+    try{var d=new Date(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+      var o=JSON.parse(localStorage.getItem('pulseBattDay')||'null');
+      if(!o||o.d!==key||typeof o.base!=='number'){o={d:key,base:soc};localStorage.setItem('pulseBattDay',JSON.stringify(o));}
+      else if(soc>o.base){o.base=soc;localStorage.setItem('pulseBattDay',JSON.stringify(o));}   // charged above today's start → raise the baseline
+      return Math.max(0,Math.round(o.base-soc));
+    }catch(e){return null;}
+  }
+  function renderModesLive(){var scr=$id('s-modes');if(!scr)return;
+    function modeRange(m,wh){var r=V['rng'+m.charAt(0).toUpperCase()+m.slice(1)];return (r!==undefined&&r>0)?r:rngWh(wh);}
+    _qa('#s-modes .mode').forEach(function(b){var k=b.querySelector('[data-km]');if(k)k.textContent=modeRange(b.dataset.mode,+b.dataset.wh);b.setAttribute('aria-pressed',b.dataset.mode===V.mode?'true':'false');});
+    var cur=V.mode||'normal';setT('exp-mode',MODE_LABEL[cur]);setT('exp-km',modeRange(cur,MODE_WH[cur]));
+    var sub=_q('#s-modes .exp .sub');if(sub)sub.textContent='at '+V.soc+'% \u00b7 from your real riding';
+    var _bu=battUsedToday(V.soc);setT('md-batt-sub',(_bu!=null)?(_bu+'% used today'):'\u2014');
+    setT('md-motor',V.gearState==='PARK'?'Ready':'Running');
+    setT('md-motor-sub',(V.motorTemp!==undefined&&V.motorTemp!==null)?(V.motorTemp+'\u00b0C'):'\u2014');
+    setT('md-eff',V.effDay?numU(V.effDay,''):(''+MODE_WH[cur]));
+    setT('md-regen',V.regenDay?('+'+numU(V.regenDay,'km')):'\u2014');   // range recovered via regen (km)
+    setT('md-top',V.topSpeed?numU(V.topSpeed,'km/h'):'\u2014');
+    var _mav=(V._tripMin>0&&V._tripNow>0)?Math.round(V._tripNow/(V._tripMin/60)):null;setT('md-avg',(_mav!=null)?(_mav+' km/h'):'\u2014');   // real avg from the ride, not a baked number
+    setT('md-d-eco',V.distEco?numU(V.distEco,'km'):'\u2014');setT('md-d-normal',V.distNormal?numU(V.distNormal,'km'):'\u2014');
+    setT('md-d-sport',V.distSport?numU(V.distSport,'km'):'\u2014');setT('md-d-hyper',V.distHyper?numU(V.distHyper,'km'):'\u2014');
+    setT('md-dist-total',(V._today!==undefined)?(V._today+' km'):'\u2014');
+    var ds=[V.distEco,V.distNormal,V.distSport,V.distHyper].map(function(x){var n=parseFloat(x);return isNaN(n)?0:n;});
+    var tot=ds[0]+ds[1]+ds[2]+ds[3],seg=$id('md-segbar');
+    if(seg&&tot>0){for(var i=0;i<4;i++){if(seg.children[i])seg.children[i].style.width=(ds[i]/tot*100)+'%';}}}
+  var devInfo=null;
+  function renderSettingsLive(){
+    if(devInfo===null&&PN&&PN.deviceInfo){try{devInfo=JSON.parse(PN.deviceInfo()||'{}');}catch(e){devInfo={};}
+      if(devInfo.model)setT('sys-model',devInfo.model);
+      if(devInfo.android)setT('sys-android','Android '+devInfo.android+(devInfo.sdk?(' \u00b7 API '+devInfo.sdk):''));
+      if(devInfo.build)setT('sys-moveos',devInfo.build);}
+    var tr=trueRange();
+    setT('sys-truerange',tr!==null?(tr+' km'):'learning\u2026 ride 1 km');
+    setT('sys-whkm',V._whkm?(Math.round(V._whkm)+' Wh/km'):'\u2014');
+    setT('sys-batt',V.soc+'%'+((V.battTemp!==undefined&&V.battTemp!==null)?(' \u00b7 '+V.battTemp+'\u00b0C'):''));
+    setT('sys-odo',V.odometer?(V.odometer+' km'):'\u2014');}
+  function activeWarning(){
+    if(V.thermal>0)return {t:'Battery thermal alert \u2014 stop safely',c:1};
+    if(V.fall>0)return {t:'Fall detected',c:1};
+    if(V.tow>0)return {t:'Tow / theft alert',c:1};
+    if(V.notifMsg)return {t:V.notifMsg,c:0};
+    if(V.sideStand&&V.gearState&&V.gearState!=='PARK')return {t:'Close side stand to ride',c:0};
+    if(V.brakeWorn)return {t:'Brake pads worn \u2014 service soon',c:0};
+    if(V.tyre>0)return {t:'Check tyre pressure',c:0};
+    return null;}
+  function renderWarnings(){var w=activeWarning(),wb=$id('warnbar'),tx=$id('warnbar-tx');
+    if(wb){if(w&&window.__screen==='home'){wb.classList.add('show');wb.classList.toggle('crit',w.c===1);if(tx)tx.textContent=w.t;}else wb.classList.remove('show');}   // warning banner: Home screen only
+    var lw=$id('lk-warn');if(lw){if(w){lw.style.display='flex';var sp=lw.querySelector('span');if(sp)sp.textContent=w.t;}else lw.style.display='none';}}
+  var themeMode='dark',darkSkin='obsidian',curLux=null;
+  try{themeMode=localStorage.getItem('pulseTheme')||'dark';darkSkin=localStorage.getItem('pulseDarkSkin')||'obsidian';}catch(e){}
+  if(darkSkin==='solar')darkSkin='obsidian';
+  function applyThemeMode(){var dark;
+    if(themeMode==='light')dark=false;else if(themeMode==='dark')dark=true;
+    else{var h=new Date().getHours();dark=(curLux===null)?(h<7||h>=19):(curLux<25);}
+    selectSkin(dark?darkSkin:'solar');
+    var tb=$id('t-dark');if(tb){var sp=tb.querySelector('span');if(sp)sp.textContent={dark:'Dark Mode',light:'Light Mode',auto:'Auto Theme'}[themeMode];tb.setAttribute('aria-pressed',themeMode!=='dark'?'true':'false');}}
+  window.__lux=function(x){curLux=x;if(themeMode==='auto')applyThemeMode();};
+  function toast(msg){var t=$id('app-toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},1800);}
+  var wasLocked=false,wasPlugged=false,wasMoving=false,wasMode='',booted=false;
+  function reactState(){var locked=!!V.locked;
+    if(locked&&!wasLocked)show('lock');
+    else if(!locked&&wasLocked&&window.__screen==='lock')show('home');
+    wasLocked=locked;
+    // Charging page opens ONLY when the charger is physically plugged in (connector latched) —
+    // never from power/regen/throttle swings. Riding or changing mode returns to Home.
+    var pl=!!V.plugged, moving=(V.speed||0)>2, mode=V.mode||'';
+    if(moving&&cluster.classList.contains('trunk-open')&&typeof setTrunkUI==='function')setTrunkUI(false,true);  // rode off → boot is shut, clear the icon
+    if(booted&&!locked){
+      if(pl&&!wasPlugged&&window.__screen!=='charge'&&!moving)show('charge');        // plugged in → Charging
+      else if(!pl&&wasPlugged&&window.__screen==='charge')show('home');              // unplugged → Home
+      else if(!pl){
+        if(moving&&!wasMoving&&window.__screen!=='home')show('home');                // started riding → Home
+        else if(mode&&mode!==wasMode&&window.__screen!=='home'&&window.__screen!=='modes')show('home'); // mode selected → Home
+      }
+    }
+    wasPlugged=pl;wasMoving=moving;wasMode=mode;booted=true;}
+  // trip meters computed from the real odometer (the only reliable distance stream)
+  var tripBase=null,tripT0=0,lastTel=0,tripKm=0,tripLastT=0;
+  function computeTrips(){var odo=V.odoNum;if(typeof odo!=='number'||odo<=0)return;var now=Date.now();
+    if(tripBase===null||(lastTel&&now-lastTel>120000)){tripBase=odo;tripT0=now;tripKm=0;tripLastT=now;}  // reset current trip on wake (>2 min gap = slept)
+    lastTel=now;
+    var _dt=(now-tripLastT)/3600000;if(_dt>0&&_dt<0.0084)tripKm+=(V.speed||0)*_dt;tripLastT=now;  // speed integration is only a FALLBACK
+    var _td=parseFloat(String(V.tripDist||'').replace(/[^0-9.]/g,''));  // the scooter's OWN trip (STR_VEHICLE_DISTANCE_COVERED) — matches the stock dash exactly
+    V._tripNow=(!isNaN(_td))?_td:tripKm;V._tripMin=Math.floor((now-tripT0)/60000);
+    try{var d=new Date(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),day=JSON.parse(localStorage.getItem('pulseDay')||'null');
+      if(!day||day.k!==key||odo<day.o){day={k:key,o:odo};localStorage.setItem('pulseDay',JSON.stringify(day));}  // today resets at local midnight
+      V._today=Math.max(0,odo-day.o);}catch(e){}
+    try{var ta=parseFloat(localStorage.getItem('pulseTripA'));if(isNaN(ta)||ta>odo){ta=odo;localStorage.setItem('pulseTripA',String(ta));}
+      V._tripA=Math.max(0,odo-ta);}catch(e){}}
+  function paintTrips(){computeTrips();
+    setT('pulse-tripDist',(V._tripNow!==undefined)?Number(V._tripNow).toFixed(1):'\u2014');   // one decimal: 0.0, 7.0
+    setT('pulse-tripTime',(V._tripMin!==undefined)?(V._tripMin+' min'):'\u2014');
+    var _av=(V._tripMin>0&&V._tripNow>0)?Math.round(V._tripNow/(V._tripMin/60)):null;   // current-trip avg from the odometer trip; blank at rest
+    setT('pulse-tripAvg',(_av!=null)?(_av+' km/h'):'\u2014');
+    setT('pulse-tripA',(V._tripA!==undefined)?(V._tripA+' km'):'\u2014');}
+  window.PulseExtra=function(){paintSocAll();paintTrips();renderCharge();renderLock();renderModesLive();renderSettingsLive();renderWarnings();reactState();ccReflect();};
+  function ccReflect(){_qa('#cc .toggle').forEach(function(t){var l=(t.textContent||'').trim();if(l==='Hazard'){if(V.hazard!==undefined)t.setAttribute('aria-pressed',V.hazard?'true':'false');}else if(l==='Smart DRL'){if(V.drl!==undefined)t.setAttribute('aria-pressed',V.drl?'true':'false');}});}  // show the REAL hazard / DRL state from the scooter
+  function ccSyncAuto(on){_qa('#cc .toggle').forEach(function(t){if(((t.textContent||'').trim())==='Auto Bright')t.setAttribute('aria-pressed',on?'true':'false');});var sw=$id('set-adaptive');if(sw)sw.setAttribute('aria-pressed',on?'true':'false');}
+  _qa('#cc .toggle').forEach(function(t){var lbl=(t.textContent||'').trim();
+    if(lbl==='Trip Reset')t.addEventListener('click',function(){t.setAttribute('aria-pressed','false');if((V.speed||0)<2){if(PN&&PN.resetTripA)PN.resetTripA();try{if(V.odoNum)localStorage.setItem('pulseTripA',String(V.odoNum));}catch(e){}toast('Trip A reset');}else toast('Stop the scooter first');});
+    else if(lbl==='Auto Bright')t.addEventListener('click',function(){var on=t.getAttribute('aria-pressed')!=='true';if(PN&&PN.setAutoBright)PN.setAutoBright(on);if(window.__pulseAutoDim)window.__pulseAutoDim(on);ccSyncAuto(on);toast(on?'Auto brightness on':'Auto brightness off');});
+    else if(lbl==='Lock')t.addEventListener('click',function(){cluster.classList.remove('cc-open');if(typeof show==='function')show('lock');});
+    else if(lbl==='Hazard'||lbl==='Smart DRL')t.addEventListener('click',function(){toast(lbl+' is controlled by the scooter');});
+    else if(lbl==='Open Boot')t.addEventListener('click',function(){if(window.VehicleData&&(window.VehicleData.speed||0)>2){toast('Stop the scooter to open the boot');return;}if(window.PulseNative&&window.PulseNative.openTrunk){try{window.PulseNative.openTrunk();}catch(e){}}if(typeof setTrunkUI==='function')setTrunkUI(true,false);cluster.classList.remove('cc-open');toast('Opening boot\u2026');});});
+  var briPerm=false;
+  var briIn=_q('#cc input[aria-label="Brightness"]');
+  if(briIn)briIn.addEventListener('input',function(){var o=briIn.nextElementSibling;if(o)o.textContent=briIn.value+'%';if(window.__pulseDim)window.__pulseDim(+briIn.value);if(PN&&PN.setBrightness)PN.setBrightness(+briIn.value);ccSyncAuto(false);
+    if(!briPerm&&PN&&PN.canWriteSettings&&!PN.canWriteSettings()){briPerm=true;if(PN.requestWriteSettings)PN.requestWriteSettings();toast('Allow \u201cModify system settings\u201d so the bar dims the panel');}});
+  var volIn=_q('#cc input[aria-label="Volume"]');
+  if(volIn)volIn.addEventListener('input',function(){var o=volIn.nextElementSibling;if(o)o.textContent=volIn.value+'%';if(PN&&PN.setVolume)PN.setVolume(+volIn.value);});
+  // Settings → live connectivity + device controls
+  function refreshConn(){var w=$id('set-wifi'),b=$id('set-bt');if(!w||!b)return;
+    var pn=window.PulseNative,info=null;try{if(pn&&pn.connInfo)info=JSON.parse(pn.connInfo());}catch(e){}
+    if(info){w.textContent=info.wifiOn?(info.ip?('On \u00b7 '+info.ip+' \u203a'):'On \u203a'):'Off \u203a';b.textContent=(info.bt?'On':'Off')+' \u203a';}}
+  var sBri=$id('set-bri');if(sBri)sBri.addEventListener('input',function(){var o=sBri.nextElementSibling;if(o)o.textContent=sBri.value+'%';if(window.__pulseDim)window.__pulseDim(+sBri.value);if(PN&&PN.setBrightness)PN.setBrightness(+sBri.value);if(typeof ccSyncAuto==='function')ccSyncAuto(false);if(!briPerm&&PN&&PN.canWriteSettings&&!PN.canWriteSettings()){briPerm=true;if(PN.requestWriteSettings)PN.requestWriteSettings();}});
+  var sVol=$id('set-vol');if(sVol)sVol.addEventListener('input',function(){var o=sVol.nextElementSibling;if(o)o.textContent=sVol.value+'%';if(PN&&PN.setVolume)PN.setVolume(+sVol.value);});
+  [['btn-sys','openSystemSettings','Android settings'],['btn-date','openDateSettings','Date & time'],['btn-appinfo','openAppSettings','App info']].forEach(function(a){var el=$id(a[0]);if(!el)return;el.style.cursor='pointer';el.addEventListener('click',function(){var pn=window.PulseNative;if(pn&&pn[a[1]]){try{pn[a[1]]();}catch(e){}}else if(typeof toast==='function')toast(a[2]+' open on the scooter');});});
+  var adSw=$id('set-adaptive');
+  if(adSw)adSw.addEventListener('click',function(){var on=adSw.getAttribute('aria-pressed')!=='true';if(PN&&PN.setAutoBright)PN.setAutoBright(on);if(window.__pulseAutoDim)window.__pulseAutoDim(on);ccSyncAuto(on);});
+  // lock keypad: local feedback only. The scooter's own PIN system does the real unlock —
+  // we never send a raw unlock command (that would bypass the PIN check).
+  (function(){var pad=_q('#s-lock .pad');if(!pad)return;var dots=pad.querySelectorAll('.dots i'),buf='';
+    function paint(){for(var i=0;i<dots.length;i++)dots[i].classList.toggle('on',i<buf.length);}
+    paint();
+    pad.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b)return;var t=(b.textContent||'').trim();
+      if(t==='\u2715'){buf='';}
+      else if(t==='\u21b5'){if(buf.length>=4){toast('Unlock with your Ola key or app');buf='';}}
+      else if(/^[0-9]$/.test(t)){if(buf.length<6){buf+=t;if(buf.length===6){paint();setTimeout(function(){toast('Unlock with your Ola key or app');buf='';paint();},200);return;}}}
+      paint();});})();
+  // Control-Center open/close gestures live in the unified touch handler below
+  // (one place for both the horizontal screen-swipes and the vertical pull-down).
+  tickClock();setInterval(tickClock,10000);
+  applyThemeMode();
+  // ===================== end v0.9 =====================
+  applyMode('normal');
+})();
+</script>
+
+<script id="pulse-app-nav">
+/* On-device screen nav: the showcase tab bar is hidden, so swipe left/right
+   across the cluster to move between the 7 screens (drives the same tab
+   buttons the design already uses). Vertical gestures are left alone so the
+   pull-down Control Center keeps working. */
+(function(){
+  function tabs(){return [].slice.call(document.querySelectorAll('.screen-tabs .tab'));}
+  function cur(t){for(var i=0;i<t.length;i++){if(t[i].getAttribute('aria-selected')==='true')return i;}return 0;}
+  function go(d){var t=tabs();if(!t.length)return;var n=cur(t)+d;if(n<0||n>=t.length)return;t[n].click();}
+  var cl=document.getElementById('cluster'),el=cl||document.body,x0=null,y0=null;
+  el.addEventListener('touchstart',function(e){var c=e.changedTouches[0];x0=c.clientX;y0=c.clientY;},{passive:true});
+  el.addEventListener('touchend',function(e){
+    if(x0===null)return;var c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0,ys=y0;x0=y0=null;
+    if(Math.abs(dx)>=Math.abs(dy)){                 // horizontal → move between screens
+      if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3)go(dx<0?1:-1);
+      return;
+    }
+    // vertical → Control Center: pull down (starting near the top) to open, swipe up anywhere to close
+    if(!cl||window.__screen==='lock'||cl.classList.contains('no-cc'))return;
+    if(Math.abs(dy)<42)return;
+    if(dy>0){ if(ys<window.innerHeight*0.45) cl.classList.add('cc-open'); }
+    else cl.classList.remove('cc-open');
+  },{passive:true});
+})();
+</script>
+
+<script id="pulse-app-scale">
+(function(){function fit(){var s=Math.min(window.innerWidth/1280,window.innerHeight/768);document.documentElement.style.setProperty('--pulse-scale',s);window.__pulseDiag=window.innerWidth+'x'+window.innerHeight+' dpr'+(window.devicePixelRatio||1)+' z'+s.toFixed(2);}window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);fit();})();
+</script>
+<script id="pulse-dimmer">
+/* Software night-dimmer overlay. The cluster backlight isn't always driven by
+   Android brightness, so PN.setBrightness() alone can look like "nothing happens".
+   This translucent layer always dims visibly; the native call still runs too, so the
+   real backlight also moves when "Modify system settings" is granted. */
+(function(){
+  var dim=document.createElement('div');
+  dim.id='pulse-dim-overlay';
+  dim.style.cssText='position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:2147483646;transition:opacity .25s ease';
+  (document.querySelector('.cluster')||document.body).appendChild(dim);
+  var autoDim=false,luxSeen=0,_prevLux=window.__lux;
+  function setDim(bri){bri=Math.max(0,Math.min(100,+bri||0));dim.style.opacity=((100-bri)/100*0.80).toFixed(3);}
+  window.__pulseDim=setDim;
+  window.__lux=function(lux){try{if(_prevLux)_prevLux(lux);}catch(e){}luxSeen=Date.now();if(autoDim)setDim(Math.round(12+Math.min(lux,1500)/1500*88));};
+  function autoTick(){if(!autoDim)return;if(Date.now()-luxSeen<30000)return;var h=new Date().getHours();setDim((h>=7&&h<18)?100:40);} // no light sensor → dim by time of day
+  setInterval(autoTick,20000);
+  window.__pulseAutoDim=function(on){autoDim=!!on;if(on)autoTick();};
+  var _b=document.querySelector('input[aria-label="Brightness"]');setDim(_b?(+_b.value||100):100);
+})();
+</script>
+<script id="pulse-sim-bridge">
+window.addEventListener('message',function(e){var m=e.data||{};if(m.__pulse!=='1')return;if(m.screen){var t=document.querySelector('.screen-tabs .tab[data-screen="'+m.screen+'"]');if(t)t.click();}if(m.mode){var mb=document.querySelector('[data-mode="'+m.mode+'"]');if(mb)mb.click();}if(m.data&&window.OpenDashBridge)window.OpenDashBridge.update(m.data);},false);
+</script>
+</body></html>
